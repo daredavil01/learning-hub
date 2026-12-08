@@ -8,13 +8,16 @@ Learning Hub: a public, forkable tracker for the AI Architect 60-day plan, serve
 
 ## Stack
 
-- Astro 7 static site with one React 19 island: `src/pages/index.astro` → `src/components/App.tsx`. One file per screen in `src/components/screens/`, overlays in `src/components/Dialogs.tsx`, shared bits in `src/components/ui.tsx`.
-- Content: `data/roadmap.yaml`, validated by Zod in `src/lib/roadmap.ts` at build time. A bad entry fails `npm test` and `npm run build`.
-- Plan logic (phases, dates, daily task blocks, optional race): `src/lib/plan.ts`, tested in `src/lib/plan.test.ts` with `node --test`.
+- Astro 7 static site, one React 19 island on every page. Each URL is a real page in `src/pages/**` rendering `src/layouts/Base.astro` → `<App client:load route>` (`src/app/App.tsx`); public pages are pre-rendered in public mode. Redesign decisions: `docs/redesign/spec.md`; foundation API and feature ownership: `docs/redesign/handoff.md`.
+- `src/app/`: shell, client router (`router.tsx`, pure part in `src/lib/router.ts`), hub context (`hub.tsx`, `useHub()`), palette, capture, settings, auth. Route → screen map: `src/app/routes.tsx` (imports only `src/features/*/index.ts`).
+- `src/features/{landing,today,plan,practice,progress,about}/`: each owns its screens, `actions.ts` (palette commands) and `styles.css`.
+- `src/ui/`: shared primitives (Icon, Button, Card, Chip, Checkbox, ProgressBar/Ring, Dialog/Sheet, Tabs, EmptyState, Toast, DayGrid, Kbd, NoteBox, PageHeader, LogoMark).
+- Content: `data/roadmap.yaml`, validated by Zod in `src/lib/roadmap.ts` at build time and served to the app as `virtual:roadmap` (Vite plugin in `astro.config.mjs`). A bad entry fails `npm test` and `npm run build`.
+- Plan logic (phases, dates, daily task blocks from `blocks` in the YAML, optional race): `src/lib/plan.ts`. Other pure modules in `src/lib/` (srs, activity, quiz, fuzzy, conceptmap, milestones, share, catchup, capture, router), each with a `*.test.ts` run by `node --test`.
 - Per-user progress: `src/lib/store.ts`. Supabase (email + password auth) when signed in, `localStorage` in demo mode. Both use a flat map `kind:item_id → JSON value`. Table and RLS: `supabase/migrations/`. RLS check: `supabase/tests/rls_check.sql`.
-- Logo: `public/logo.svg` (mark + wordmark), `public/favicon.svg` and `LogoMark` in `ui.tsx` share one drawing; change all three together. The wordmark text in `logo.svg` is outlined to paths (Caprasimo + Figtree SemiBold via opentype.js), so re-outline it to change the words.
-- Styling: `src/styles/organic.css` (design system tokens; retune there) + `src/styles/hub.css` (app classes). Layout breakpoints are CSS media queries.
-- Routing: hash routes (`#/plan`). Pages and their groups: `NAV_GROUPS` in `App.tsx`; the header shows only `NAV_TOP`. Hosting: Cloudflare git integration, static `dist/`. CI: `.github/workflows/ci.yml` (test + build), `links.yml` (lychee).
+- Logo: `public/logo.svg` (mark + wordmark), `public/favicon.svg` and `LogoMark` in `src/ui/LogoMark.tsx` share one drawing (3×3 day cells); change all three together. The wordmark text is Bricolage Grotesque outlined to paths, so re-outline it to change the words.
+- Styling: `src/styles/tokens.css` (Signal Grid tokens; retune there) + `src/styles/app.css` (shell and primitives) + one `styles.css` per feature. Fonts via Fontsource. Theme: `data-theme` on `<html>` (light/dark; absent = system), set before paint.
+- Hosting: Cloudflare git integration, static `dist/`. CI: `.github/workflows/ci.yml` (test + build), `links.yml` (lychee).
 
 ## Commands
 
@@ -34,7 +37,8 @@ Env vars (optional; without them only demo mode is offered): `PUBLIC_SUPABASE_UR
 - Personal progress never goes in git.
 - New kinds of progress: add the kind to the `Kind` type in `store.ts` **and** to the check constraint in a new migration.
 - Every Supabase table gets RLS with `auth.uid() = user_id`; extend `rls_check.sql` for it.
-- Writes are optimistic and revert on failure (notes do not revert; the text stays in the box). Hours and spend are append-only entries.
+- Writes go through `useHub().actions`: optimistic, revert on failure (notes and retros do not revert). Toggles store `{ at: ISO }`; readers (`isDone`) accept legacy `true`. Hours and spend are append-only entries.
+- No plan text in components: screen copy lives in `copy` in `roadmap.yaml`.
 - Never copy content from non-commercially licensed repos (`license: link-only`). Link only.
 - Code is MIT, notes are CC BY 4.0.
 

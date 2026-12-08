@@ -4,6 +4,19 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### v1 redesign: foundation
+
+- Real URLs: one pre-rendered Astro page per route (`/today`, `/today/d17`, `/plan`, `/plan/w3`, `/plan/projects/core-1`, `/plan/library`, `/plan/concepts`, `/practice/*`, `/progress/*`, `/about`, `/fork`, 404). Old `#/…` links redirect.
+- New visual identity "Signal Grid": `tokens.css`, Bricolage Grotesque / Geist / Geist Mono via Fontsource (no Google Fonts), new logo and favicon, light/dark/system theme without a flash.
+- App shell: workspace and public headers, mobile bottom bar with a capture button, avatar menu, settings sheet (start date, race days, display name, celebrations, shortcuts, theme), keyboard shortcut sheet.
+- Command palette (⌘K / Ctrl K / `/`) and quick capture (`C`): `45m build`, `$2.40 openai`, `stuck: …`, notes.
+- "Track this?" for visitors: the action they tried runs after they pick the demo or sign in. Demo progress can be copied into an account on sign-in.
+- Shared UI primitives in `src/ui` (including the 60-day `DayGrid`) and a `useHub()` context replacing the `hub` prop.
+- Content: week guides, weekly self-checks, glossary, concept map, rubrics, review prompts, milestones and 28 new interview questions in `roadmap.yaml`; daily block templates (`blocks`) and screen copy (`copy`) moved out of code.
+- New progress kinds `card, quiz, retro, milestone, plan, rubric, project` (migration `0002_v1_kinds.sql`); toggles now store `{ at }`.
+- Tested pure modules: router, capture, store readers, spaced repetition, activity/streaks, quizzes, fuzzy search, concept map, milestones, share card, catch-up.
+- Feature screens are placeholders until the feature work lands (see `docs/redesign/handoff.md`).
+
 ### Added
 
 - Hub v0: all 12 screens from the Claude Design file (Today, Dashboard, Plan, Resources, Projects, Interview, Daily log, STAR stories, Checkpoints, Budget, Ecosystem, Ask my learnings), plus focus timer, dark mode and a mobile menu.

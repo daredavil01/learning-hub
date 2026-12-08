@@ -34,6 +34,10 @@ The design is a 12-screen interactive app, not a docs site. About and Created by
 - **Routing:** hash routes (`#/resources`) so the static build needs no server fallback.
 - **Styling:** the Organic design system stylesheet (`src/styles/organic.css`) plus app classes in `src/styles/hub.css` that replace the design's inline styles. Layout switches use CSS media queries, not JS width checks.
 
+### v1 redesign (8 Dec 2026)
+
+Decisions for v1 are in `docs/redesign/spec.md` and supersede the v0 routing and styling decisions above: real URLs pre-rendered by Astro (one page per route, `build.format: 'file'`), React context (`useHub()`) instead of a `hub` prop, the "Signal Grid" identity with Fontsource fonts, 4 destinations (Today, Plan, Practice, Progress), a command palette and quick capture, and the new progress kinds in `0002_v1_kinds.sql`. The roadmap reaches the browser as one shared module (`virtual:roadmap`). The foundation is in place; feature work follows `docs/redesign/handoff.md`. Ask my learnings (fake chat) was removed until the real Worker exists.
+
 ## Steps
 
 1. Repo docs: `docs/plan.md`, `docs/changelog.md`, `docs/lessons.md`, `CLAUDE.md`. ✅
@@ -58,7 +62,7 @@ v0 ships the design's canned demo answers, labelled "Demo answers only". The rea
 
 ### Backlog
 
-- Import demo (`localStorage`) progress into Supabase on first sign-in.
+- ~~Import demo (`localStorage`) progress into Supabase on first sign-in.~~ Done in v1 (offer on sign-in).
 - `verified_on` stale check (flag entries older than 90 days), enrichment and weekly-digest workflows.
 - Markdown notes section (Starlight or plain Astro content collections).
 - Public, read-only progress page per user.

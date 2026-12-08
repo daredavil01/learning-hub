@@ -2,6 +2,14 @@
 
 Things that surprised us or cost time. Newest first. Format: date, what happened, what to do next time.
 
+## 2026-12-08
+
+- **Ship content once, not per page.** Passing the roadmap as island props would serialise it into each of the 108 pages. A tiny Vite plugin (`virtual:roadmap` in `astro.config.mjs`) loads and validates `roadmap.yaml` through `loadRoadmap` and exposes it as one cached JS module, so a bad YAML still fails the build.
+- **SSR + hydration needs a fixed clock.** Pages are pre-rendered at build time, so "today" in the HTML is the build date. The island starts from `builtAt` (a prop) and switches to the real clock after mount; otherwise React reports a hydration mismatch whenever the day changed since the build.
+- **`build.format: 'file'`** emits `/plan/w3` as `plan/w3.html`, which Cloudflare serves at `/plan/w3` without a trailing-slash redirect.
+- **Plain in-page anchors are not v0 routes.** Only `#/page` hashes redirect; matching `#creator` too would loop on `/about#creator`.
+- **`import.meta.env` is undefined under `node --test`.** `store.ts` reads it with `?? {}` so the store helpers can be unit-tested.
+
 ## 2026-09-25
 
 - **Read the design before choosing the stack.** The plan picked Astro Starlight before the design was available. The design turned out to be a 12-screen interactive app with no docs pages, so Starlight was dropped for a React island. Next time: get the design files first, then choose the framework.
