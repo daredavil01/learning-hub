@@ -1,0 +1,77 @@
+---
+// The one layout: <head> (meta, Open Graph, fonts, theme), and the React island for `route`.
+// Every page in src/pages renders only this, so the build emits real HTML for each URL (public mode).
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/tokens.css';
+import '../styles/app.css';
+import App from '../app/App.tsx';
+import data from 'virtual:roadmap';
+import { format, titleFor, type Route } from '../lib/router.ts';
+
+interface Props {
+  route: Route;
+  description?: string;
+}
+const { route, description: desc } = Astro.props;
+const lookup = {
+  appName: data.meta.name,
+  week: (id: string) => {
+    const w = data.weeks.find((x) => x.id === id);
+    return w ? (w.number ? `Week ${w.number}: ${w.title}` : w.title) : undefined;
+  },
+  project: (id: string) => data.projects.find((p) => p.id === id)?.title,
+};
+const title = titleFor(route, lookup);
+const builtAt = new Date().toISOString();
+const description =
+  desc ??
+  `${data.meta.name}: the ${data.meta.title}, a ${data.meta.days}-day plan with daily tasks, resources, projects and interview practice. Track it free, or fork it on GitHub.`;
+const canonical = new URL(route.name === 'notFound' ? '/' : format(route), Astro.site ?? 'https://example.com').href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0d18" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={data.meta.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {route.name === 'notFound' && <meta name="robots" content="noindex" />}
+    <script is:inline>
+      // Before first paint: apply the saved theme (light | dark; absent = follow the system), redirect
+      // v0 hash URLs, and send workspace users (demo or signed in) from the landing page to /today.
+      (function () {
+        var d = document.documentElement;
+        try {
+          var t = localStorage.getItem('ai60-theme');
+          if (t === 'light' || t === 'dark') d.dataset.theme = t;
+          var ws = localStorage.getItem('ai60-mode') === 'demo';
+          for (var i = 0; !ws && i < localStorage.length; i++) {
+            var k = localStorage.key(i) || '';
+            if (k.indexOf('sb-') === 0 && k.slice(-11) === '-auth-token') ws = true;
+          }
+          if (ws) d.dataset.workspace = '';
+          var p = location.pathname.replace(/\/(index(\.html)?)?$/, '') || '/';
+          if (ws && p === '/' && !/[?&]public\b/.test(location.search) && !/^#\//.test(location.hash)) location.replace('/today');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <App client:load route={route} builtAt={builtAt} />
+    <noscript>
+      <style>.js-only{display:none!important}</style>
+    </noscript>
+  </body>
+</html>

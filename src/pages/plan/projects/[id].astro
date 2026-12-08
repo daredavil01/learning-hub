@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import data from 'virtual:roadmap';
+
+export function getStaticPaths() {
+  return data.projects.map((p) => ({ params: { id: p.id } }));
+}
+---
+<Base route={{ name: 'project', id: Astro.params.id! }} />

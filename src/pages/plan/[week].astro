@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import data from 'virtual:roadmap';
+
+export function getStaticPaths() {
+  return data.weeks.map((w) => ({ params: { week: w.id } }));
+}
+---
+<Base route={{ name: 'week', week: Astro.params.week! }} />

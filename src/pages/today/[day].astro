@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import data from 'virtual:roadmap';
+
+export function getStaticPaths() {
+  return Array.from({ length: data.meta.days }, (_, i) => ({ params: { day: `d${i + 1}` } }));
+}
+---
+<Base route={{ name: 'today', day: Number(Astro.params.day!.slice(1)) }} />

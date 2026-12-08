@@ -1,0 +1,11 @@
+/* Landing feature styles (owned by the Landing agent). */
+.landing-hero {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: var(--space-10); align-items: center;
+  padding: var(--space-12) var(--space-8); border-radius: var(--radius-xl); border: 1px solid var(--c-border);
+}
+.landing-hero-text { display: grid; gap: var(--space-4); }
+.landing-hero-text .lede { max-width: 56ch; }
+@media (max-width: 860px) {
+  .landing-hero { grid-template-columns: 1fr; padding: var(--space-8) var(--space-5); }
+  .landing-hero .daygrid-fig { --cell: 22px !important; --cell-gap: 5px !important; }
+}
