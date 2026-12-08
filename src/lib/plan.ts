@@ -53,6 +53,15 @@ export function createPlan(data: Roadmap, settings: Settings) {
     const n = Math.round((today.getTime() - start.getTime()) / MS_PER_DAY) + 1;
     return Math.max(1, Math.min(days, n));
   };
+  // Unclamped plan day: < 1 before the start, > days after the end. `status` names the three states.
+  const dayIndex = (now: Date) => {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((today.getTime() - start.getTime()) / MS_PER_DAY) + 1;
+  };
+  const status = (now: Date): 'before' | 'during' | 'after' => {
+    const n = dayIndex(now);
+    return n < 1 ? 'before' : n > days ? 'after' : 'during';
+  };
   const startsIn = (now: Date) => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return Math.max(0, Math.round((start.getTime() - today.getTime()) / MS_PER_DAY));
@@ -64,46 +73,41 @@ export function createPlan(data: Roadmap, settings: Settings) {
     mustsByWeek.set(r.week, [...(mustsByWeek.get(r.week) ?? []), r]);
   }
 
+  // Block templates come from `blocks` in roadmap.yaml. Ids are positional: d{day}-{index}.
   // Weekdays: one learn block from the week's Must list, build, DSA on Tue/Thu, capture.
-  // Weekends: deep build, design practice, weekly review. Final days: revise, polish, stories.
+  // Weekends and the final (un-numbered) phase: the listed blocks in order.
+  const B = data.blocks;
   function tasksFor(d: number): Task[] {
     const p = phaseOf(d);
     if (p.race) return [];
+    const fill = (t: string) =>
+      t.replaceAll('{build}', p.build).replaceAll('{build_sub}', p.build_sub ?? '')
+        .replaceAll('{interview}', p.interview).replaceAll('{dsa}', p.dsa ?? '');
     const T = (i: number, kind: Task['kind'], hours: Track, min: number, title: string, sub = ''): Task => ({
-      id: `d${d}-${i}`, kind, hours, min, title, sub,
+      id: `d${d}-${i}`, kind, hours, min, title: fill(title), sub: fill(sub),
     });
-    const buildSub = p.build_sub ?? '';
-    if (!p.number) {
-      return [
-        T(0, 'learn', 'learn', 45, 'Revise from your hub notes', 'Rewrite one week of notes as flashcard answers'),
-        T(1, 'build', 'build', 45, p.build, buildSub),
-        T(2, 'interview', 'interview', 30, d === p.start ? 'Behavioural mock (4th mock)' : 'Write two STAR stories', 'Use real eval numbers from your projects'),
-      ];
-    }
+    const fromList = (list: typeof B.final) => list.map((b, i) =>
+      T(i, b.kind, b.kind, b.min, d === p.start && b.first_day_title ? b.first_day_title : b.title, b.sub));
+    if (!p.number) return fromList(B.final);
     const dow = dowOf(d);
-    if (dow >= 5) {
-      return [
-        T(0, 'build', 'build', 135, `Deep build block · ${p.build}`, buildSub),
-        T(1, 'interview', 'interview', 45, `Design practice: ${p.interview}`, 'One design or LLD problem, written up in the hub'),
-        T(2, 'learn', 'learn', 30, 'Weekly review', 'Update progress, read your 3–4 sources, write a short weekly note'),
-      ];
-    }
+    if (dow >= 5) return fromList(B.weekend);
     const musts = mustsByWeek.get(p.id) ?? [];
     const r = musts[dow % Math.max(1, musts.length)];
     const dsaDay = dow === 1 || dow === 3;
+    const W = B.weekday;
     const out = [
-      r ? { ...T(0, 'learn', 'learn', 50, r.title, r.why), url: r.url } : T(0, 'learn', 'learn', 50, p.learn),
-      T(1, 'build', 'build', dsaDay ? 25 : 55, p.build, buildSub),
+      r ? { ...T(0, 'learn', 'learn', W.learn_min, r.title, r.why), url: r.url } : T(0, 'learn', 'learn', W.learn_min, p.learn),
+      T(1, 'build', 'build', dsaDay ? W.build_min_dsa_day : W.build_min, p.build, p.build_sub ?? ''),
     ];
-    if (dsaDay && p.dsa) out.push(T(2, 'interview', 'interview', 30, `DSA: ${p.dsa}`, '2–3 NeetCode problems'));
-    out.push(T(3, 'capture', 'learn', 15, 'Capture', 'Log what you learned in the hub'));
+    if (dsaDay && p.dsa) out.push(T(2, 'interview', 'interview', W.dsa.min, W.dsa.title, W.dsa.sub));
+    out.push(T(3, 'capture', 'learn', W.capture.min, W.capture.title, W.capture.sub));
     return out;
   }
 
   const tasksByDay: Task[][] = [[]];
   for (let d = 1; d <= days; d++) tasksByDay.push(tasksFor(d));
 
-  return { days, phases, race, phaseOf, dateOf, dowOf, fmtD, fmtLong, fmtFull, isRestDay, isRaceDay, label, dayFor, startsIn, tasksByDay };
+  return { days, phases, race, phaseOf, dateOf, dowOf, fmtD, fmtLong, fmtFull, isRestDay, isRaceDay, label, dayFor, dayIndex, status, startsIn, tasksByDay };
 }
 
 export type Plan = ReturnType<typeof createPlan>;

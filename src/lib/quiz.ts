@@ -39,3 +39,12 @@ export function quizStatus(items: QuizItem[], attempts: Attempt[]) {
   const missed = items.filter((i) => lastResult.has(i.id) && lastResult.get(i.id)! < 1).map((i) => i.id);
   return { attempts: attempts.length, best, passed: best >= PASS, missed, untried: items.filter((i) => !lastResult.has(i.id)).map((i) => i.id) };
 }
+
+/** Adapter from a roadmap.yaml `quizzes` entry (kind choice | recall) to a scorable QuizItem. */
+export type RoadmapQuiz =
+  | { id: string; kind: 'choice'; q: string; options: string[]; answer: number; explain: string }
+  | { id: string; kind: 'recall'; q: string; answer: string };
+export const fromRoadmap = (q: RoadmapQuiz): QuizItem =>
+  q.kind === 'choice'
+    ? { id: q.id, type: 'single', q: q.q, options: q.options, answer: q.answer, why: q.explain }
+    : { id: q.id, type: 'recall', q: q.q, points: [q.answer] };

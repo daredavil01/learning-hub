@@ -12,8 +12,26 @@ insert into auth.users (id, email) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 insert into public.progress (kind, item_id, value) values ('task', 'd1-0', 'true');
+-- v1 kinds (0002_v1_kinds.sql).
+insert into public.progress (kind, item_id, value) values
+  ('card', 'q:rag-vs-long-context', '{"s":1,"d":5,"due":"2026-12-09","at":"2026-12-08T10:00:00Z"}'),
+  ('quiz', 'w1.abc123', '{"at":"2026-12-08T10:00:00Z","score":5,"answers":{}}'),
+  ('rubric', 'core-1.grounding', '{"at":"2026-12-08T10:00:00Z","level":"proficient"}'),
+  ('project', 'core-1.repo', '"https://github.com/example/repo"');
 do $$ begin
-  if (select count(*) from public.progress) <> 1 then raise exception 'user A cannot see their own row'; end if;
+  if (select count(*) from public.progress) <> 5 then raise exception 'user A cannot see their own rows'; end if;
+
+  -- Value shape guards reject malformed new-kind rows.
+  begin
+    insert into public.progress (kind, item_id, value) values ('milestone', 'bad', 'true');
+    raise exception 'a milestone without { at } was accepted';
+  exception when check_violation then null; -- expected
+  end;
+  begin
+    insert into public.progress (kind, item_id, value) values ('nope', 'x', 'true');
+    raise exception 'an unknown kind was accepted';
+  exception when check_violation then null; -- expected
+  end;
 end $$;
 
 -- User B cannot see, write as, update or delete user A's data.
@@ -25,6 +43,13 @@ do $$ begin
     insert into public.progress (user_id, kind, item_id, value)
       values ('00000000-0000-0000-0000-00000000000a', 'task', 'x', 'true');
     raise exception 'user B could insert a row as user A';
+  exception when insufficient_privilege then null; -- expected
+  end;
+
+  begin
+    insert into public.progress (user_id, kind, item_id, value)
+      values ('00000000-0000-0000-0000-00000000000a', 'card', 'q:x', '{"s":1,"d":5,"due":"2026-12-09"}');
+    raise exception 'user B could insert a card row as user A';
   exception when insufficient_privilege then null; -- expected
   end;
 

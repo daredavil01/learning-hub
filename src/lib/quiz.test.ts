@@ -33,3 +33,13 @@ test('status: retry clears misses, best counts full attempts only', () => {
   assert.equal(st.passed, false);
   assert.equal(quizStatus(items, []).untried.length, 3);
 });
+
+test('roadmap quizzes adapt to scorable items', async () => {
+  const { fromRoadmap } = await import('./quiz.ts');
+  const { loadRoadmap } = await import('./roadmap.ts');
+  const qs = loadRoadmap().quizzes.map(fromRoadmap);
+  assert.ok(qs.length > 0);
+  const choice = qs.find((q) => q.type === 'single')!;
+  assert.equal(scoreItem(choice, { pick: [(choice as { answer: number }).answer] }), 1);
+  assert.equal(qs.filter((q) => q.type === 'recall').every((q) => q.type === 'recall' && q.points.length === 1), true);
+});
