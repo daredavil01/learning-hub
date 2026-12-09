@@ -1,27 +1,23 @@
-# Plan: Learning Hub v0
+# Plan: Learning Hub
 
 ## Context
 
-This repository becomes Learning Hub, the public, forkable tracker for the AI Architect 60-day plan (`AI Architect 60-Day Plan — Consolidated.md`), served at learn.sankettambare.in. The UI implements the Claude Design file `design-files/AI Architect Hub.dc.html`. The plan's checkpoint is "hub live by day 7" (4 October 2026).
+This repository is Learning Hub, the public, forkable tracker for the AI Architect 60-day plan (`AI Architect 60-Day Plan — Consolidated.md`), served at learn.sankettambare.in. v0 (September 2026) implemented the Claude Design file `design-files/AI Architect Hub.dc.html`. v1 (December 2026) is a redesign: decisions in `docs/redesign/spec.md`, the code map in `docs/redesign/handoff.md`.
 
-The design is a 12-screen interactive app, not a docs site. About and Created by screens were added on top of the design. Navigation: four pages in the header (Today, Dashboard, Plan, Resources); every page, in five groups, in the footer and the menu panel.
+## Screens (v1)
 
-| Screen | What it does |
-| --- | --- |
-| Today | Day N of 60, generated task blocks (learn/build/interview/capture), focus timer, daily capture, log time, next checkpoint. Rest (day 55) and race (day 56) screens. |
-| Dashboard | KPIs, 60-day grid, hours by track, core project progress |
-| Plan | Weeks list, selected week's learn/build/interview, days, checkpoint, resources |
-| Resources | Search, filters (week/type/priority), table or card view, done toggles |
-| Projects | 4 core projects with deliverable checklists, README template, existing projects, idea verdicts |
-| Interview | 12 flashcards with outlines and again/good/easy ratings, DSA counters, 4 mocks |
-| Daily log | One note per day |
-| STAR stories | 8 story slots, 2 samples, editor dialog |
-| Checkpoints | Timeline with done/due/overdue |
-| Budget | Spend log against a $20 cap, cost table |
-| Ecosystem | 2026 changes |
-| Ask my learnings | "Coming soon" notice; demo chat with canned answers until the real version ships |
-| Created by | Sanket Tambare: bio and links (content from `author` in `roadmap.yaml`) |
-| About | What the plan is, the three tracks, daily rhythm, where progress is saved, how to fork (content from `about` in `roadmap.yaml`) |
+Four destinations in the workspace header (Today, Plan, Practice, Progress), plus a landing page, About and Fork for visitors. Every URL is a pre-rendered page.
+
+| Destination | URLs | What it does |
+| --- | --- | --- |
+| Landing | `/` | Hero with the live 60-day grid, tracks, the 8-week path, a sample day, practice previews, projects, fork pitch, creator. "Try it free" → 3-step onboarding. Workspace users go to Today. |
+| Today | `/today`, `/today/d17` | Day header (pace, checkpoint, streak, week strip), Now block + Later blocks, focus mode, build drawer, capture, quick hours, carried-over blocks and catch-up (shift, catch-up day, skip ahead), rest / race / before-start / plan-complete screens. |
+| Plan | `/plan`, `/plan/w3`, `/plan/projects`, `/plan/projects/core-1`, `/plan/library`, `/plan/concepts` | Path with checkpoints, week pages, projects with deliverables, rubrics and links, library (resources, 2026 changes, costs), concept map + glossary. |
+| Practice | `/practice`, `/practice/review`, `/practice/quiz/w3`, `/practice/stories`, `/practice/dsa`, `/practice/mocks` | FSRS review deck (questions, concepts, stories, missed quiz items), weekly self-checks, STAR stories, DSA counters, mocks with scorecards. |
+| Progress | `/progress`, `/progress/log`, `/progress/review/w3`, `/progress/budget` | Overview (status, heatmap, streak, hours, milestones, share card), log of every day, weekly review ritual, budget. |
+| About | `/about`, `/fork` | The plan, tracks, rhythm, where progress is saved, licences, creator (`#creator`); the forker's guide (`#supabase`). |
+
+Global: command palette (⌘K), quick capture (`C`), settings sheet (start date, plan history, race days, time per day, name, celebrations, shortcuts, theme, account), shortcut help (`?`), milestone celebrations, demo → account import.
 
 ## Decisions
 
@@ -29,14 +25,24 @@ The design is a 12-screen interactive app, not a docs site. About and Created by
 - **Curriculum data: `data/roadmap.yaml`**, parsed and validated with Zod at build time (`src/lib/roadmap.ts`). A bad entry fails the build. Weeks, resources, projects, checkpoints, flashcards, DSA topics, mocks, costs and ecosystem entries all live there so a fork edits one file.
 - **Per-user data: Supabase** (new free project), **email + password** sign-in and password reset. No email confirmation: sign-up signs the user in immediately (Supabase "Confirm email" off). (GitHub OAuth was the first choice; it was dropped for email + password and can come back as a second provider.) One generic table, `progress(user_id, kind, item_id, value jsonb)`, with RLS `auth.uid() = user_id`. Each checkbox, note, story, spend entry or hours entry is its own row, so two devices do not overwrite each other's work. Hours and spend are append-only entries.
 - **Demo mode:** "Continue as demo" stores the same rows in `localStorage`. A fork with no Supabase env vars still gets a working tracker.
-- **Current day:** computed from the user's start date (default `2026-09-28` from `roadmap.yaml`). Settings dialog: change the start date, "Start today" to reset, and a switch to skip the race. With the race skipped, week 8 runs days 50–56 and there are no rest/race screens.
+- **Current day:** computed from the user's start date (default `2026-09-28` from `roadmap.yaml`; in v1, fresh workspaces start today). Settings dialog: change the start date, "Start today" to reset, and a switch to skip the race. With the race skipped, week 8 runs days 50–56 and there are no rest/race screens.
 - **Theme and view preferences** (dark mode, table/cards) stay in `localStorage` per device.
 - **Routing:** hash routes (`#/resources`) so the static build needs no server fallback.
 - **Styling:** the Organic design system stylesheet (`src/styles/organic.css`) plus app classes in `src/styles/hub.css` that replace the design's inline styles. Layout switches use CSS media queries, not JS width checks.
 
-### v1 redesign (8 Dec 2026)
+### v1 redesign (8–9 Dec 2026)
 
-Decisions for v1 are in `docs/redesign/spec.md` and supersede the v0 routing and styling decisions above: real URLs pre-rendered by Astro (one page per route, `build.format: 'file'`), React context (`useHub()`) instead of a `hub` prop, the "Signal Grid" identity with Fontsource fonts, 4 destinations (Today, Plan, Practice, Progress), a command palette and quick capture, and the new progress kinds in `0002_v1_kinds.sql`. The roadmap reaches the browser as one shared module (`virtual:roadmap`). The foundation is in place; feature work follows `docs/redesign/handoff.md`. Ask my learnings (fake chat) was removed until the real Worker exists.
+Decisions for v1 are in `docs/redesign/spec.md` and supersede the v0 routing and styling decisions above: real URLs pre-rendered by Astro (one page per route, `build.format: 'file'`), React context (`useHub()`) instead of a `hub` prop, the "Signal Grid" identity with Fontsource fonts, 4 destinations (Today, Plan, Practice, Progress), a command palette and quick capture, and the new progress kinds in `0002_v1_kinds.sql`. The roadmap reaches the browser as one shared module (`virtual:roadmap`). Ask my learnings (fake chat) was removed until the real Worker exists.
+
+Decisions made during integration:
+
+- **All screen copy lives in `copy` in `roadmap.yaml`**, including landing, onboarding, About/Fork, Today's special states and Practice intros. Plan facts inside copy are `{placeholders}` filled by `src/lib/text.ts`.
+- **Default start date:** a workspace with no saved `setting:start_date` and no progress starts today and pins that date with its first progress row. A workspace that already has progress but no saved date (v0 users, the owner) keeps `meta.start_date`. Public pages use `meta.start_date`.
+- **Hours per day** (onboarding, Settings) only set expectations; blocks are not scaled. Settings shows them against `copy.weekly_hours`.
+- **Library "Reading"** is a `resource:{id}` row `{ at, reading: true }` (not done for `isDone`), not a setting list.
+- **Review cards unlock by week:** `questions[].week`; questions without one are open from day 1.
+- **Track colours** pass both WCAG pairs (`check-contrast.mjs`) and the categorical palette validator (lightness band, chroma floor, CVD separation) in light and dark.
+- **Sub-navigation** sits above the page header on every Plan, Practice and Progress page.
 
 ## Steps
 
@@ -67,7 +73,20 @@ v0 ships the design's canned demo answers, labelled "Demo answers only". The rea
 - Markdown notes section (Starlight or plain Astro content collections).
 - Public, read-only progress page per user.
 
-## Verification
+v1 follow-ups:
+
+- **Apply `supabase/migrations/0002_v1_kinds.sql` to the live Supabase project and run `supabase/tests/rls_check.sql`.** Until then, signed-in writes of the new kinds (`card, quiz, retro, milestone, plan, rubric, project`) are rejected by the old check constraint and reverted.
+- Optional `0003` backfill of `{ at }` on v0 `true` rows (research/05 §8.4).
+- Offline outbox / sync status (research/02 §5.7); writes still revert on any failure.
+- Scale Today's block minutes by `hours_weekday` / `hours_weekend` (today they only set expectations).
+- Bundle: the island chunk is about 745 KB raw / 210 KB gzip (roadmap data about 136 KB raw, supabase-js, React screens for every route). Options, in order of safety: load `@supabase/supabase-js` with a dynamic import only when the env vars exist and the visitor signs in; split heavy content (quizzes, glossary, concepts) into lazy modules read by the screens that need them; `React.lazy` per destination with `startTransition` navigation (needs care: feature CSS must still be in the page's `<link>`s, and Celebrate/palette actions import feature code).
+- Ask my learnings (real answers), below.
+
+## Verification (v1 QA, 9 Dec 2026)
+
+Playwright over the production build (`astro preview`): every route at 1440 and 390 px, light and dark, public and demo; axe-core 0 violations; no console errors except the expected 404 status on the 404 page; no horizontal overflow; landing → Try it free → onboarding → Today → tick → focus Done → capture → palette → week → quiz → review → Progress → weekly review → share card → sign-in dialog, hash redirects, deep-link reload, back/forward and theme toggle verified, and the main flows completed by keyboard only.
+
+## Verification (v0)
 
 1. `npm test` passes (plan logic). `npm run build` passes; breaking one YAML field fails the build.
 2. `npm run dev` in the browser: every screen matches the design in light and dark mode, at desktop width and at 375 px.

@@ -2,11 +2,15 @@
 
 # Learning Hub
 
-A public, forkable tracker for the [AI Architect 60-Day Plan](AI%20Architect%2060-Day%20Plan%20—%20Consolidated.md): daily task blocks, a focus timer, hours by track, resources, projects, interview flashcards, STAR stories, checkpoints and an API-spend log. Live at [learn.sankettambare.in](https://learn.sankettambare.in).
+A public, forkable tracker for the [AI Architect 60-Day Plan](AI%20Architect%2060-Day%20Plan%20—%20Consolidated.md). Live at [learn.sankettambare.in](https://learn.sankettambare.in).
 
-- Signed out: browse the whole plan.
-- **Continue as demo**: progress saves in this browser only. No account needed.
-- **Sign in** (email + password): progress syncs to your account through Supabase.
+- **Today**: what to do now. Daily blocks across three tracks (learn, build, interview), a focus timer that ticks the block and logs its hours, quick capture, and a kind way back when you fall behind (shift the plan, plan a catch-up day, or skip ahead, all undoable).
+- **Plan**: the 8-week path with checkpoints, week pages, four portfolio projects with rubrics, a filterable library of 55 resources, the 2026 changes that matter, and a concept map with glossary.
+- **Practice**: spaced-repetition review (FSRS) of interview questions, concepts and your own STAR stories; weekly self-checks; DSA counters; mock interviews with scorecards.
+- **Progress**: a 60-day heatmap, streak with rest tokens, hours by track against the plan, milestones, a weekly review ritual, a budget log and a share card.
+- ⌘K command palette and `C` quick capture (`45m build`, `$2.40 openai`, `stuck: …`) everywhere.
+
+Visitors can read every page. **Try it free** keeps progress in the browser (no account); **Sign in** (email + password) syncs it through Supabase.
 
 ## Run it
 
@@ -18,15 +22,19 @@ npm run dev
 Open http://localhost:4321. Without Supabase settings the hub still works in demo mode.
 
 ```bash
-npm test         # plan logic + roadmap.yaml validation
+npm test         # pure modules + roadmap.yaml validation
 npm run build    # static site in dist/, fails if roadmap.yaml is invalid
 ```
 
 ## Make it yours (fork)
 
-1. Edit `data/roadmap.yaml`: weeks, resources, projects, checkpoints, flashcards, costs. Keep existing `id`s stable once people have progress against them.
-2. Change `meta.start_date` to your default start. Each user can still pick their own start date in Settings.
-3. Remove `race: true` week if you have no race, or keep it: users can switch it off in Settings.
+The whole plan, and every piece of screen copy, is one file: `data/roadmap.yaml`. The in-app guide at [`/fork`](https://learn.sankettambare.in/fork) walks through it; in short:
+
+1. Fork, clone, `npm install`, `npm run dev`.
+2. Rewrite `data/roadmap.yaml`: weeks, resources, projects, checkpoints, questions, quizzes, glossary, concepts, milestones and `copy`. `npm test` tells you exactly which entry is wrong. Keep existing `id`s stable once people have progress against them.
+3. `meta.start_date` is the date the public pages show. New users start on the day they begin (or pick a date in onboarding / Settings).
+4. Remove the `race: true` week if you have no race, or keep it: users can switch it off in Settings.
+5. Deploy the static `dist/` (below). Supabase is optional: without it the hub runs in demo mode.
 
 ## Supabase setup (sign-in and sync)
 
@@ -39,7 +47,7 @@ npm run build    # static site in dist/, fails if roadmap.yaml is invalid
    supabase db push
    ```
 
-   Or paste [`supabase/migrations/0001_progress.sql`](supabase/migrations/0001_progress.sql) into the **SQL Editor**.
+   Or paste [`0001_progress.sql`](supabase/migrations/0001_progress.sql) and then [`0002_v1_kinds.sql`](supabase/migrations/0002_v1_kinds.sql) into the **SQL Editor**, in that order.
 3. Check row-level security. It should return `RLS check passed`, and it rolls back its test data:
 
    ```bash
@@ -70,17 +78,18 @@ node --env-file=.env -e "process.stdout.write(process.env.PUBLIC_SUPABASE_PUBLIS
 
 Every push to `main` then builds and deploys. Cloudflare installs with its own npm (10.x), so if you regenerate `package-lock.json`, check it with `npx npm@10.9.2 ci --dry-run`.
 
-The site is static and uses hash routes (`#/resources`), so no server fallback is needed.
+The site is static: every route is a pre-rendered HTML file (`/plan/w3` → `plan/w3.html`), so no server fallback is needed. Old v0 hash links (`#/journal`) redirect in the browser.
 
 ## How it's built
 
-- Astro 7 + one React island (`src/components/App.tsx`); one file per screen (13 screens, including About) in `src/components/screens/`.
-- `data/roadmap.yaml` → validated by Zod in `src/lib/roadmap.ts` at build time.
-- `src/lib/plan.ts`: phases, dates and the task blocks for each day. Tested in `src/lib/plan.test.ts`.
-- `src/lib/store.ts`: progress storage. One row per checkbox, note, story, spend or hours entry (`progress(user_id, kind, item_id, value)`), in Supabase when signed in or `localStorage` in demo mode.
-- Styling: the Organic design system (`src/styles/organic.css`) plus `src/styles/hub.css`. Design source: the Claude Design export in `design-files/` (kept locally, not committed).
+- Astro 7, one React 19 island on every page (`src/app/App.tsx`); each URL is a real page in `src/pages/`, pre-rendered for visitors and hydrated into the workspace. A small client router keeps navigation in the island.
+- `src/features/{landing,today,plan,practice,progress,about}/`: screens, palette actions and CSS per destination. `src/app/`: shell, router, hub context (`useHub()`), palette, capture, settings, auth. `src/ui/`: shared primitives, including the 60-day `DayGrid`.
+- `data/roadmap.yaml` → validated by Zod in `src/lib/roadmap.ts` at build time and served to the island as one shared module.
+- Pure logic with `node --test` tests in `src/lib/`: plan, spaced repetition, streaks, quizzes, catch-up, milestones, share card, fuzzy search, capture parser, router.
+- `src/lib/store.ts`: one row per tick, note, story, card, spend or hours entry (`progress(user_id, kind, item_id, value)`), in Supabase when signed in or `localStorage` in demo mode.
+- Styling: "Signal Grid" tokens in `src/styles/tokens.css`, shell and primitives in `src/styles/app.css`, one `styles.css` per feature. Fonts via Fontsource.
 
-Plan, changelog and lessons: [`docs/`](docs/).
+Decisions: [`docs/redesign/spec.md`](docs/redesign/spec.md); code map: [`docs/redesign/handoff.md`](docs/redesign/handoff.md). Plan, changelog and lessons: [`docs/`](docs/).
 
 ## Contributing
 

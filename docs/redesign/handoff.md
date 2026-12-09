@@ -1,8 +1,8 @@
-# v1 redesign: foundation handoff
+# v1 redesign: code map and handoff
 
-For the feature agents (Landing + About/Fork + Onboarding · Today · Plan · Practice · Progress). Read `spec.md` first; this file says what already exists and how to plug into it.
+The state of the code after v1 (foundation, five feature builds, integration + QA, 9 Dec 2026). Read `spec.md` first; this file says what exists and how to plug into it. Open work is in the backlog in `docs/plan.md`.
 
-**Rule: each agent edits only `src/features/<area>/`.** Shared files (`src/app`, `src/ui`, `src/lib`, `src/styles`, `src/pages`, `data/roadmap.yaml`, `supabase/`) are owned by the foundation. If you truly need a shared change, keep it minimal and say so in your report (QA merges it). Feature-local helpers, components and CSS go in your folder.
+During the build each feature agent edited only `src/features/<area>/` and filed shared-file requests; all of them were resolved in integration (see `docs/changelog.md`). Keep the split: feature code in its folder, shared changes in `src/app`, `src/ui`, `src/lib`, `src/styles`, `data/roadmap.yaml`, `supabase/`.
 
 ## What exists
 
@@ -22,10 +22,10 @@ For the feature agents (Landing + About/Fork + Onboarding · Today · Plan · Pr
 | Capture | `src/app/capture/Capture.tsx`, `src/lib/capture.ts` | `C` / mobile `+` / palette. Parses `45m build`, `1.5h learn`, `$2.40 openai note`, `stuck: …`, else a note line on the current day. Live preview chip; toast with Undo. |
 | Shortcuts | `src/app/shortcuts.ts` | Global: ⌘K, `/`, `C`, `?`, `G` then `T` Today · `P` Plan · `R` Practice · `S` Progress · `W` this week · `L` library · `J` projects. `useShortcut()` for screens. Single keys respect the setting, text fields and open dialogs. |
 | UI | `src/ui/*` (barrel `src/ui/index.ts`) | Primitives below. |
-| Styles | `src/styles/tokens.css` (Signal Grid, from `docs/redesign/assets/tokens.css` unchanged), `src/styles/app.css` (shell + primitives) | Feature CSS: `src/features/<area>/styles.css`, imported by the feature's `index.ts`. |
-| Lib | `src/lib/*.ts` + tests | `plan`, `roadmap`, `store`, `router`, `capture`, `srs`, `activity`, `quiz` (+ `fromRoadmap` adapter), `fuzzy`, `conceptmap`, `milestones`, `share`, `catchup`. `npm test` runs all (`node --test` strips types on Node 22.18+/24). |
-| Content | `data/roadmap.yaml` | v1 content merged (week_guides, quizzes, glossary, concepts, rubric_levels, rubrics, reviews, milestones, 28 questions appended → 40). New `blocks` (daily block templates read by `plan.ts`) and `copy` (screen copy that used to be hard-coded). |
-| DB | `supabase/migrations/0002_v1_kinds.sql`, `supabase/tests/rls_check.sql` | New kinds `card, quiz, retro, milestone, plan, rubric, project`; value-shape checks for them. **Not applied to prod yet.** |
+| Styles | `src/styles/tokens.css` (Signal Grid, from `docs/redesign/assets/tokens.css`; track colours retuned in QA, check with `node docs/redesign/assets/check-contrast.mjs`), `src/styles/app.css` (shell + primitives) | Feature CSS: `src/features/<area>/styles.css`, imported by the feature's `index.ts`. |
+| Lib | `src/lib/*.ts` + tests | `plan`, `roadmap`, `store`, `router`, `capture`, `srs`, `activity`, `quiz` (+ `fromRoadmap` adapter), `fuzzy`, `conceptmap`, `milestones`, `share`, `catchup`, `text` (`fill`). `npm test` runs these and `src/features/**/*.test.ts` (`node --test` strips types on Node 22.18+/24). |
+| Content | `data/roadmap.yaml` | v1 content merged (week_guides, quizzes, glossary, concepts, rubric_levels, rubrics, reviews, milestones, 28 questions appended → 40). New `blocks` (daily block templates read by `plan.ts`) and `copy` (all screen copy: `copy.landing`, `copy.onboarding`, `copy.about`, `copy.today`, Practice intros, `mock_scorecard`). `questions[].week` and `ecosystem[].weeks` are optional, reference-checked. |
+| DB | `supabase/migrations/0002_v1_kinds.sql`, `supabase/tests/rls_check.sql` | New kinds `card, quiz, retro, milestone, plan, rubric, project`; value-shape checks for them. **Not applied to prod yet** (backlog in `docs/plan.md`). |
 
 ## Hub API (`useHub()` from `src/app/hub.tsx`)
 
@@ -36,7 +36,8 @@ hub.mode: 'public' | 'demo' | 'user'
 hub.ready: boolean                // progress finished loading (true at once in public mode)
 hub.user: User | null             // Supabase user in 'user' mode
 hub.items: Record<string, unknown>// flat map `${kind}:${itemId}` → value
-hub.settings: { startDate, skipRace, displayName, celebrate: 'on'|'quiet'|'off', shortcuts: boolean, onboarded: boolean }
+hub.settings: { startDate, skipRace, displayName, celebrate: 'on'|'quiet'|'off', shortcuts: boolean, onboarded: boolean,
+                 hoursWeekday: number | null, hoursWeekend: number | null }   // startDate: saved, else today (fresh), else meta
 hub.plan: Plan                    // createPlan(data, settings): phases, phaseOf, dateOf, dowOf, fmtD/fmtLong/fmtFull,
                                   // isRestDay, isRaceDay, label, dayFor, dayIndex, status, startsIn, tasksByDay, days, race
 hub.now: Date                     // refreshed each minute and on focus (first render = build time, for hydration)
@@ -47,16 +48,17 @@ hub.theme: 'light' | 'dark' | 'system'
 hub.route: Route                  // same as useRouter().route
 hub.overlay: Overlay | null       // which global overlay is open
 hub.get(kind, id): unknown
-hub.isOn(kind, id): boolean       // isDone(): accepts v0 `true` and v1 `{ at }`; `{ skipped: true }` is not done
+hub.isOn(kind, id): boolean       // isDone(): accepts v0 `true` and v1 `{ at }`; `{ skipped }` / `{ reading }` are not done
 hub.list<T>(kind): [id, T][]      // all rows of a kind, sorted by id
 hub.hoursByTrack: { learn, build, interview }   hub.hoursTotal: number
 hub.dayDone(day): number          // blocks ticked on a plan day
 
 hub.actions:
-  navigate(to: Route | string, { replace?, scroll? })
+  navigate(to: Route | string, { replace?, scroll? })   // '/about#creator' scrolls to + focuses the target
   set(kind, id, value, { revert? = true })      // upsert; reverted + error toast if the store rejects it
   remove(kind, id)
   setMany(rows: [kind, id, value][])
+  removeMany(rows: [kind, id][])                // one store call (bulk Undo)
   toggle(kind, id, on?)                         // writes stamp() = { at: ISO } or removes the row
   setNote(day, text)                            // string value; empty removes; never reverted
   appendNote(day, line)
@@ -70,7 +72,7 @@ hub.actions:
   signOut()
   open(overlay) / close({ keepPending? })       // 'signin' | 'settings' | 'palette' | 'capture' | 'help' | 'onboarding' | …
   openCapture(prefill?)
-  toast(message, { tone?: 'info'|'success'|'error', action?: { label, run }, duration? })
+  toast(message, { tone?: 'info'|'success'|'error', action?: { label, run }, duration? })   // top layer; shows above open modals
 ```
 
 Every write action is already gated: in public mode it opens **Track this?** and runs after the visitor picks the demo or signs in (the v0 "lost first click" bug is gone). Do not add your own sign-in walls.
@@ -115,60 +117,61 @@ CSS utilities in `app.css`: `wrap`, `stack-sm|stack|stack-lg|stack-xl`, `row`, `
 8. **Palette**: add commands in your `actions.ts` (`PaletteProvider = (hub) => Command[]`; ids unique, e.g. `res:{id}`, `card:due`); set `suggested: true` for at most 1–2 contextual ones. Export `shortcuts: ShortcutHelp[]` for keys you add with `useShortcut`.
 9. **Styling**: tokens only (no raw hex), no inline styles except computed values; scope classes with a feature prefix (`today-…`, `plan-…`). Volt (`--c-volt`, `.btn-signal`) is rationed to one "now" element per view. Track colour via `data-track`.
 10. **A11y floor**: 24 px targets (44 px primary on mobile), labels on fields, real buttons/links, `prefers-reduced-motion`, nothing by colour alone.
-11. Pure logic goes in `src/lib` only with tests; if you need a new pure module, put it in your feature folder with a `*.test.ts` next to it and say so (QA may move it; note `npm test` only globs `src/lib/*.test.ts`).
-12. Update `docs/changelog.md` [Unreleased] for your area (append lines; do not rewrite others').
+11. Pure logic goes in `src/lib` with tests, or in a feature folder with a `*.test.ts` next to it (`npm test` runs both).
+12. Update `docs/changelog.md` [Unreleased] for your area.
+13. Sub-navigation (`PlanNav`, `PracticeNav`, `ProgressNav`) goes above the page header.
+14. Cross-feature reuse goes through the other feature's `index.ts` (Today uses Practice's `useDeck()` for the review count; Progress exports `ShareDialog`, `useProgress`).
 
-## Per-feature TODO (carries every v0 feature from the audit inventory)
+## Per-feature scope (all shipped in v1)
+
+Kept as the record of what each feature carries over from v0; every item below is built.
 
 ### Landing + About/Fork + Onboarding (`src/features/landing`, `src/features/about`)
-- [ ] Landing `/` (public only): hero with the live 60-day `DayGrid`, three tracks with hours (`meta.hours`), 8-week path, "Try it free" (`actions.startDemo({ onboarding: true })`), forker pitch, creator card. Was: v0 had no landing (visitors hit Today).
-- [ ] Onboarding (`Onboarding.tsx`, opened by the shell when `overlay === 'onboarding'`): 3 steps (start date today / next Monday / pick; hours per day; race or no race → `skip_race`), skippable in one click, "Step n of 3" announced; write `setting:onboarded`; then `/today`.
-- [ ] About `/about`: v0 About (intro, constraints, three tracks, daily rhythm using `copy.weekday_label/weekend_label`, where progress is saved per mode, licence line) + Created by (`author` bio + links, anchor `#creator`, the `/about#creator` redirect target) + existing projects / idea verdicts (`existing_projects`, `ideas`) if not shown on Plan.
-- [ ] Fork `/fork`: how to fork (edit `roadmap.yaml`, deploy static `dist/`, optional Supabase: migrations 0001 + 0002, env vars, `#supabase` anchor for the PGRST205 message), licences, link-only rule.
-- [ ] Ask my learnings (v0 fake chat) is **removed**; keep it out (spec). Mention in About that it is planned.
+- [x] Landing `/` (public only): hero with the live 60-day `DayGrid`, three tracks with hours (`meta.hours`), 8-week path, "Try it free" (`actions.startDemo({ onboarding: true })`), forker pitch, creator card. Was: v0 had no landing (visitors hit Today).
+- [x] Onboarding (`Onboarding.tsx`, opened by the shell when `overlay === 'onboarding'`): 3 steps (start date today / next Monday / pick; hours per day; race or no race → `skip_race`), skippable in one click, "Step n of 3" announced; write `setting:onboarded`; then `/today`.
+- [x] About `/about`: v0 About (intro, constraints, three tracks, daily rhythm using `copy.weekday_label/weekend_label`, where progress is saved per mode, licence line) + Created by (`author` bio + links, anchor `#creator`, the `/about#creator` redirect target) + existing projects / idea verdicts (`existing_projects`, `ideas`) if not shown on Plan.
+- [x] Fork `/fork`: how to fork (edit `roadmap.yaml`, deploy static `dist/`, optional Supabase: migrations 0001 + 0002, env vars, `#supabase` anchor for the PGRST205 message), licences, link-only rule.
+- [x] Ask my learnings (v0 fake chat) is **removed**; keep it out (spec). Mention in About that it is planned.
 
 ### Today (`src/features/today`)
-- [ ] Day header: Day N of 60, date, phase label, pace chip (`catchup.ts pace`), checkpoint chip ("Checkpoint in 3 days"), prev/next day + back to today (`[` `]` `.`), `/today/d{n}`. Pre-start state ("Plan starts in N days", `status === 'before'`) and **finish screen** for `status === 'after'` (summary, share card, start a new run, keep practising).
-- [ ] Now block + Later blocks from `plan.tasksByDay[day]` with `Checkbox`; learn block links its resource (`task.url`); tick one click (`toggle('task', id)`).
-- [ ] Focus mode (port v0 `FocusMode`: wall-clock timer, pause/resume, +5 min, Mark done, Exit logs elapsed hours to the block's track; Esc; Space/D keys; capture field) → `addHours(track, h, { day, src: 'focus' })` + `toggle`.
-- [ ] Build block drawer: week `build_steps` (tickable `task:build-{weekId}-{i}`), core project + deliverables (`deliverable:{projectId}-{i}`), `build_links`; collapsed by default.
-- [ ] DSA block → link/increment Practice › DSA; interview blocks link to Practice.
-- [ ] Day capture (`note:{day}` via `NoteBox` / `setNote`), sample from `copy.log_sample` as empty state.
-- [ ] Log time manually (v0 +15m/+30m/+1h per track) → block menu or capture; show today's hours with undo.
-- [ ] Carried-over tasks + catch-up banner (carry over up to 2, catch-up day, shift start with preview + undo; `plan` kind rows) using `catchup.ts`.
-- [ ] Rest day / race day heroes (`copy.rest_day`, `copy.race_day` with `{event}`), with a capture prompt.
-- [ ] Today's learn resource tick (single tick path: ticking the learn block can also mark the resource).
-- [ ] Review card on Today (n due) → Practice › Review; weekly review banner on weekend days → Progress › Review.
-- [ ] Palette: next undone block, start focus, mark done; shortcuts J/K/X/F/N.
+- [x] Day header: Day N of 60, date, phase label, pace chip (`catchup.ts pace`), checkpoint chip ("Checkpoint in 3 days"), prev/next day + back to today (`[` `]` `.`), `/today/d{n}`. Pre-start state ("Plan starts in N days", `status === 'before'`) and **finish screen** for `status === 'after'` (summary, share card, start a new run, keep practising).
+- [x] Now block + Later blocks from `plan.tasksByDay[day]` with `Checkbox`; learn block links its resource (`task.url`); tick one click (`toggle('task', id)`).
+- [x] Focus mode (port v0 `FocusMode`: wall-clock timer, pause/resume, +5 min, Mark done, Exit logs elapsed hours to the block's track; Esc; Space/D keys; capture field) → `addHours(track, h, { day, src: 'focus' })` + `toggle`.
+- [x] Build block drawer: week `build_steps` (tickable `task:build-{weekId}-{i}`), core project + deliverables (`deliverable:{projectId}-{i}`), `build_links`; collapsed by default.
+- [x] DSA block → link/increment Practice › DSA; interview blocks link to Practice.
+- [x] Day capture (`note:{day}` via `NoteBox` / `setNote`), sample from `copy.log_sample` as empty state.
+- [x] Log time manually (v0 +15m/+30m/+1h per track) → block menu or capture; show today's hours with undo.
+- [x] Carried-over tasks + catch-up banner (carry over up to 2, catch-up day, shift start with preview + undo; `plan` kind rows) using `catchup.ts`.
+- [x] Rest day / race day heroes (`copy.rest_day`, `copy.race_day` with `{event}`), with a capture prompt.
+- [x] Today's learn resource tick (single tick path: ticking the learn block can also mark the resource).
+- [x] Review card on Today (n due) → Practice › Review; weekly review banner on weekend days → Progress › Review.
+- [x] Palette: next undone block, start focus, mark done; shortcuts J/K/X/F/N.
 
 ### Plan (`src/features/plan`)
-- [ ] Path `/plan`: weeks as an ordered list with milestones/checkpoints flags (v0 Checkpoints page folds in here: done/due, tick `checkpoint:{id}`, no "Overdue" walls), day row per week → `/today/d{n}`, progress overlay, race week. Start date inline ("Started … · change" → Settings/shift).
-- [ ] Week `/plan/w3`: `week_guides` (why, objectives, outcome), learn/build/interview lines, `dsa`, days, build steps (`task:build-{week}-{i}`), project + deliverables, `build_links`, week resources with ticks (`resource:{id}`), quiz entry → `/practice/quiz/w3`, 2026 ecosystem callouts where relevant.
-- [ ] Projects `/plan/projects` + `/plan/projects/core-1`: summary, proves, study, deliverables (`deliverable:{projectId}-{i}`), rubric self-ratings (`rubric:{projectId}.{criterionId}` → `{ at, level }` with `rubric_levels`), repo/demo/result links (`project:{id}.{field}`), README checklist (`readme_template`) with copy button, intro `copy.projects_intro`, existing projects + idea verdicts ("Background").
-- [ ] Library `/plan/library`: v0 Resources (search, week/type/priority filters **in the URL** via `setSearch`, table ↔ cards (cards below 640 px), done ticks, `why`, cost, time, priority, `verified_on`, `license: link-only` → link only), costs table (`costs`), "2026 changes" view (`ecosystem`, `?view=changes`, `copy.staying_current`). Default to the current week.
-- [ ] Concepts `/plan/concepts`: concept map (`concepts`, `conceptmap.ts` layout) + glossary list fallback (`glossary`).
-- [ ] `SubNav` Path · Projects · Library · Concepts. Palette: resources (`res:{id}`, open / toggle done), concepts.
+- [x] Path `/plan`: weeks as an ordered list with milestones/checkpoints flags (v0 Checkpoints page folds in here: done/due, tick `checkpoint:{id}`, no "Overdue" walls), day row per week → `/today/d{n}`, progress overlay, race week. Start date inline ("Started … · change" → Settings/shift).
+- [x] Week `/plan/w3`: `week_guides` (why, objectives, outcome), learn/build/interview lines, `dsa`, days, build steps (`task:build-{week}-{i}`), project + deliverables, `build_links`, week resources with ticks (`resource:{id}`), quiz entry → `/practice/quiz/w3`, 2026 ecosystem callouts where relevant.
+- [x] Projects `/plan/projects` + `/plan/projects/core-1`: summary, proves, study, deliverables (`deliverable:{projectId}-{i}`), rubric self-ratings (`rubric:{projectId}.{criterionId}` → `{ at, level }` with `rubric_levels`), repo/demo/result links (`project:{id}.{field}`), README checklist (`readme_template`) with copy button, intro `copy.projects_intro`, existing projects + idea verdicts ("Background").
+- [x] Library `/plan/library`: v0 Resources (search, week/type/priority filters **in the URL** via `setSearch`, table ↔ cards (cards below 640 px), done ticks, `why`, cost, time, priority, `verified_on`, `license: link-only` → link only), costs table (`costs`), "2026 changes" view (`ecosystem`, `?view=changes`, `copy.staying_current`). Default to the current week.
+- [x] Concepts `/plan/concepts`: concept map (`concepts`, `conceptmap.ts` layout) + glossary list fallback (`glossary`).
+- [x] `SubNav` Path · Projects · Library · Concepts. Palette: resources (`res:{id}`, open / toggle done), concepts.
 
 ### Practice (`src/features/practice`)
-- [ ] Overview `/practice`: due count, this week's self-check, stories, DSA, mocks; `interview_loops` ("What 2026 loops look like"), `copy.interview_intro`.
-- [ ] Review `/practice/review`: FSRS queue (`srs.ts`): cards `card:q:{questionId}` (40 questions), `card:c:{conceptId}`, `card:s:{starId}`; legacy `flashcard:*` ratings seed state via `fromLegacy`; new cards unlock by week, 5 new/day; Space reveal, 1–4 grades (name includes next interval), U undo, "All caught up" state, practise anyway.
-- [ ] Quiz `/practice/quiz/w3`: `quizzes` for the week via `fromRoadmap` + `scoreAttempt`/`quizStatus`; 70 % pass; attempts `quiz:{weekId}.{newId}` (append-only, value needs `at`, `score`); missed questions become cards.
-- [ ] Stories `/practice/stories`: 8 STAR slots (`stars`, samples, `copy.stars_intro`), inline editor (v0 StarEditor fields title, tags, S/T/A/R; `star:{id}`), samples don't count as written, drillable as cards.
-- [ ] DSA `/practice/dsa`: topic counters ± (`dsa:{id}` number, `setDsa`, `dsaCount`), total vs targets (50), `copy.dsa_note`.
-- [ ] Mocks `/practice/mocks`: tick `mock:{id}` (toggle), `when`.
-- [ ] `SubNav` Review · Stories · DSA · Mocks. Badge count for due cards (palette hint).
+- [x] Overview `/practice`: due count, this week's self-check, stories, DSA, mocks; `interview_loops` ("What 2026 loops look like"), `copy.interview_intro`.
+- [x] Review `/practice/review`: FSRS queue (`srs.ts`): cards `card:q:{questionId}` (40 questions), `card:c:{conceptId}`, `card:s:{starId}`; legacy `flashcard:*` ratings seed state via `fromLegacy`; new cards unlock by week, 5 new/day; Space reveal, 1–4 grades (name includes next interval), U undo, "All caught up" state, practise anyway.
+- [x] Quiz `/practice/quiz/w3`: `quizzes` for the week via `fromRoadmap` + `scoreAttempt`/`quizStatus`; 70 % pass; attempts `quiz:{weekId}.{newId}` (append-only, value needs `at`, `score`); missed questions become cards.
+- [x] Stories `/practice/stories`: 8 STAR slots (`stars`, samples, `copy.stars_intro`), inline editor (v0 StarEditor fields title, tags, S/T/A/R; `star:{id}`), samples don't count as written, drillable as cards.
+- [x] DSA `/practice/dsa`: topic counters ± (`dsa:{id}` number, `setDsa`, `dsaCount`), total vs targets (50), `copy.dsa_note`.
+- [x] Mocks `/practice/mocks`: tick `mock:{id}` (toggle), `when`.
+- [x] `SubNav` Review · Stories · DSA · Mocks. Badge count for due cards (palette hint).
 
 ### Progress (`src/features/progress`)
-- [ ] Overview `/progress`: status sentence, streak with freezes (`activity.ts`), 60-day heatmap (`DayGrid` with levels from `dayScores`), hours by track vs `meta.hours` (v0 Dashboard + HoursRows; `copy.weekly_hours`), checkpoints/milestones list, core project bars, share card (`share.ts`, SVG → PNG). v0 Dashboard KPIs fold in here.
-- [ ] Log `/progress/log`: timeline of `note:{day}` captures (any past day, not only days with notes), weekly notes, retros, `Stuck:` lines; `copy.log_intro`, `copy.log_sample` empty state. Hours entries list with correct/reverse.
-- [ ] Weekly review `/progress/review/w3`: 4 steps (numbers, reflection prompts from `reviews.weekly`, rubric self-ratings for the week's project, next-week focus) → `retro:{weekId}` `{ at, answers, rating, … }` (no revert).
-- [ ] Budget `/progress/budget`: spend vs `meta.budget_cap_usd`, add (providers from `copy.budget_providers`, validate amount with an error message, not silently), list with remove, risks (`copy.budget_risks`, `copy.budget_tip`), `copy.budget_intro`.
-- [ ] `Celebrate.tsx` (mounted by the shell): milestones (`roadmap.milestones` checks per research/04 + `milestones.ts`), record `milestone:{id}` → `{ at }` once, dialog/confetti per `settings.celebrate` and reduced motion, toasts for small ones; `setting:milestones_init` silent first pass.
-- [ ] `SubNav` Overview · Log · Budget.
+- [x] Overview `/progress`: status sentence, streak with freezes (`activity.ts`), 60-day heatmap (`DayGrid` with levels from `dayScores`), hours by track vs `meta.hours` (v0 Dashboard + HoursRows; `copy.weekly_hours`), checkpoints/milestones list, core project bars, share card (`share.ts`, SVG → PNG). v0 Dashboard KPIs fold in here.
+- [x] Log `/progress/log`: timeline of `note:{day}` captures (any past day, not only days with notes), weekly notes, retros, `Stuck:` lines; `copy.log_intro`, `copy.log_sample` empty state. Hours entries list with correct/reverse.
+- [x] Weekly review `/progress/review/w3`: 4 steps (numbers, reflection prompts from `reviews.weekly`, rubric self-ratings for the week's project, next-week focus) → `retro:{weekId}` `{ at, answers, rating, … }` (no revert).
+- [x] Budget `/progress/budget`: spend vs `meta.budget_cap_usd`, add (providers from `copy.budget_providers`, validate amount with an error message, not silently), list with remove, risks (`copy.budget_risks`, `copy.budget_tip`), `copy.budget_intro`.
+- [x] `Celebrate.tsx` (mounted by the shell): milestones (`roadmap.milestones` checks per research/04 + `milestones.ts`), record `milestone:{id}` → `{ at }` once, dialog/confetti per `settings.celebrate` and reduced motion, toasts for small ones; `setting:milestones_init` silent first pass.
+- [x] `SubNav` Overview · Log · Budget.
 
-### QA / later (not owned by a feature agent)
-- [ ] Apply `0002_v1_kinds.sql` to the Supabase project and run `rls_check.sql`.
-- [ ] Optional `0003` backfill of `{ at }` (research/05 §8.4).
-- [ ] Offline outbox / sync status (research/02 §5.7) is not built; writes still revert on any failure.
-- [ ] axe + screenshot pass over every route; README/CLAUDE.md refresh.
-- [ ] Bundle: the island chunk is ~420 KB raw because the whole roadmap (now ~2,400 YAML lines) is in it. If it matters, split heavy content (quizzes, glossary) into lazy chunks.
+### Integration + QA (done)
+
+Requests from the feature agents were resolved in shared files (copy into `roadmap.yaml`, `questions[].week`, `ecosystem[].weeks`, `removeMany`, reading state, toasts over modals, `#fragment` scrolling, shared review count, hours per day and plan history in Settings, run labels, test glob, track colours, default start date). Playwright + axe-core passed on every route; see `docs/plan.md` › Verification. Open items (migration 0002 on the live project, `{ at }` backfill, offline outbox, bundle size) are in the `docs/plan.md` backlog.

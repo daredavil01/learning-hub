@@ -13,7 +13,7 @@ Learning Hub: a public, forkable tracker for the AI Architect 60-day plan, serve
 - `src/features/{landing,today,plan,practice,progress,about}/`: each owns its screens, `actions.ts` (palette commands) and `styles.css`.
 - `src/ui/`: shared primitives (Icon, Button, Card, Chip, Checkbox, ProgressBar/Ring, Dialog/Sheet, Tabs, EmptyState, Toast, DayGrid, Kbd, NoteBox, PageHeader, LogoMark).
 - Content: `data/roadmap.yaml`, validated by Zod in `src/lib/roadmap.ts` at build time and served to the app as `virtual:roadmap` (Vite plugin in `astro.config.mjs`). A bad entry fails `npm test` and `npm run build`.
-- Plan logic (phases, dates, daily task blocks from `blocks` in the YAML, optional race): `src/lib/plan.ts`. Other pure modules in `src/lib/` (srs, activity, quiz, fuzzy, conceptmap, milestones, share, catchup, capture, router), each with a `*.test.ts` run by `node --test`.
+- Plan logic (phases, dates, daily task blocks from `blocks` in the YAML, optional race): `src/lib/plan.ts`. Other pure modules in `src/lib/` (srs, activity, quiz, fuzzy, conceptmap, milestones, share, catchup, capture, router, text), each with a `*.test.ts` run by `node --test`. Feature-local pure modules may keep a `*.test.ts` next to them (`src/features/**/*.test.ts` also runs).
 - Per-user progress: `src/lib/store.ts`. Supabase (email + password auth) when signed in, `localStorage` in demo mode. Both use a flat map `kind:item_id → JSON value`. Table and RLS: `supabase/migrations/`. RLS check: `supabase/tests/rls_check.sql`.
 - Logo: `public/logo.svg` (mark + wordmark), `public/favicon.svg` and `LogoMark` in `src/ui/LogoMark.tsx` share one drawing (3×3 day cells); change all three together. The wordmark text is Bricolage Grotesque outlined to paths, so re-outline it to change the words.
 - Styling: `src/styles/tokens.css` (Signal Grid tokens; retune there) + `src/styles/app.css` (shell and primitives) + one `styles.css` per feature. Fonts via Fontsource. Theme: `data-theme` on `<html>` (light/dark; absent = system), set before paint.
@@ -24,7 +24,7 @@ Learning Hub: a public, forkable tracker for the AI Architect 60-day plan, serve
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # plan logic + roadmap.yaml schema
+npm test         # src/lib + src/features tests, roadmap.yaml schema
 npm run build
 ```
 
@@ -37,8 +37,10 @@ Env vars (optional; without them only demo mode is offered): `PUBLIC_SUPABASE_UR
 - Personal progress never goes in git.
 - New kinds of progress: add the kind to the `Kind` type in `store.ts` **and** to the check constraint in a new migration.
 - Every Supabase table gets RLS with `auth.uid() = user_id`; extend `rls_check.sql` for it.
-- Writes go through `useHub().actions`: optimistic, revert on failure (notes and retros do not revert). Toggles store `{ at: ISO }`; readers (`isDone`) accept legacy `true`. Hours and spend are append-only entries.
-- No plan text in components: screen copy lives in `copy` in `roadmap.yaml`.
+- Writes go through `useHub().actions`: optimistic, revert on failure (notes and retros do not revert). Toggles store `{ at: ISO }`; readers (`isDone`) accept legacy `true` and treat `{ skipped }` / `{ reading }` as not done. Hours and spend are append-only entries.
+- Start date: saved `setting:start_date`, else today for a fresh workspace (pinned on its first progress row), else `meta.start_date` (public pages, workspaces with older progress). Never rewrite saved start dates.
+- Colours: retune tracks in `tokens.css`, then run `node docs/redesign/assets/check-contrast.mjs` (and keep `SHARE_PALETTE` in `src/lib/share.ts` in step).
+- No plan text in components: screen copy lives in `copy` in `roadmap.yaml` (landing, onboarding, about, today, practice intros …); fill `{placeholders}` with `fill()` from `src/lib/text.ts`.
 - Never copy content from non-commercially licensed repos (`license: link-only`). Link only.
 - Code is MIT, notes are CC BY 4.0.
 

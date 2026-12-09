@@ -15,7 +15,39 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - Content: week guides, weekly self-checks, glossary, concept map, rubrics, review prompts, milestones and 28 new interview questions in `roadmap.yaml`; daily block templates (`blocks`) and screen copy (`copy`) moved out of code.
 - New progress kinds `card, quiz, retro, milestone, plan, rubric, project` (migration `0002_v1_kinds.sql`); toggles now store `{ at }`.
 - Tested pure modules: router, capture, store readers, spaced repetition, activity/streaks, quizzes, fuzzy search, concept map, milestones, share card, catch-up.
-- Feature screens are placeholders until the feature work lands (see `docs/redesign/handoff.md`).
+
+### v1 redesign: features
+
+- Landing `/`: Signal Grid hero with an animated, interactive 60-day grid (cells light up in sequence, hover/focus/arrow keys show what each day holds; reduced motion = static), three tracks with hour split, the week-by-week path, a tickable sample day (Now/Later), live practice previews (flip card, quiz, concept-map slice, streak + milestones), projects, fork pitch, creator card, closing CTA and a mobile sticky "Try it free" bar.
+- Onboarding: 3 steps (start date with live end/race preview, hours per day with fit meter, race or no race), skippable in one click (Skip / Esc / ✕ = start today), animated progress, step announcements.
+- `/about` rebuilt (shape, tracks, daily rhythm bars from `blocks`, where progress is saved per mode, licences, `#creator`); `/fork` is a 5-step forker guide with copyable code blocks and a live summary of roadmap.yaml (`#supabase` covers PGRST205).
+- Today: day header with pace, checkpoint and streak chips and a week strip; Now block + Later blocks; focus mode (timer, +5 min, Done ticks the block and logs its minutes); build drawer; day capture; quick +15m/+30m/+1h logging with undo; carried-over blocks and a catch-up sheet (shift the start date, plan a catch-up day, or skip ahead, all undoable); rest, race, before-start and plan-complete screens ("Start a new run"); a labelled sample day for visitors.
+- Plan › Path: the 60 days as a vertical path of week stations with checkpoint flags (done · due · in N days · needs attention, tickable), per-week progress ring, track mix, day tiles to Today, the 60-day grid overview and hours by track. Race and final days included; the current week is marked only in a workspace.
+- Plan › Week (`/plan/w3`): why, objectives, outcome, day tiles, the three tracks, build steps with ticks and references, the week's resources by priority, 2026 changes for the week, checkpoint, project with deliverables, quiz and weekly review entry, terms of the week, previous/next.
+- Plan › Projects and project pages: progress per project, inline-editable repo / demo / result (`project:{id}.{field}`), build steps from every week of the project, deliverables, rubric self-assessment (`rubric:{projectId}.{criterionId}` → `{ at, level }`), README checklist with Copy as Markdown (includes your links), background collapsed.
+- Plan › Library: search and week / type / priority / status filters in the URL, list or cards (no tables on phones), done and reading toggles, 2026 changes timeline with kind filter and week links, costs.
+- Plan › Concepts: SVG concept map by week with prerequisite highlighting, keyboard navigation and a detail panel; glossary by week or A–Z, which is the small-screen view.
+- Practice: overview, FSRS review session (keyboard-first, undo, session summary, public sample card), weekly self-checks with retry/missed cards, inline STAR editor, DSA counters, mock checklist with scorecards, palette actions.
+- Progress › Overview: status sentence, 60-day heatmap (activity + blocks), streak with rest tokens, this week vs last (same number of days), hours by track against the plan with an on-pace mark, hours per week (stacked columns, table view), milestones (earned / up next with progress), checkpoints, core projects, totals; labelled sample data in public mode. "Run 2" label after a new run.
+- Share card: Signal Grid SVG (`src/lib/share.ts`) → PNG at 2×, with the Fontsource woff2 files inlined so the PNG uses the real fonts; light/dark, optional display name; download, copy image, native share on phones. Opened from Overview, milestone dialogs and the palette (`/progress?share=1`).
+- Milestones: roadmap `milestones` checks are evaluated and merged with the generic ladder without duplicates; each is recorded once (silent backfill on the first run), one dialog + up to 3 toasts, confetti per `settings.celebrate` and reduced motion.
+- Progress › Log: every day so far (open and edit any past day), weekly reviews between weeks, filters (captures / stuck / reviews) and search, hours entries with remove + Undo and a manual add form.
+- Progress › Weekly review: 4 steps (look back, reflect with `reviews.weekly`, rubric self-rating, next week focus) → `retro:{weekId}`; ticks the weekend review block.
+- Progress › Budget: month spend vs cap (warn at 80 %), by provider, validated add form, entries grouped by month with remove + Undo, cost table, risks.
+- Palette: weeks, projects, every resource (open or mark done), glossary terms, concept map, library views, review and focus actions.
+
+### v1 redesign: integration and QA
+
+- All screen copy is in `copy` in `roadmap.yaml` (landing, onboarding, About/Fork, Today's special states, Practice intros, the mock scorecard), validated by Zod; no feature-local copy files remain.
+- `questions[].week` (each review card unlocks in the week its topic is taught) and `ecosystem[].weeks` (2026 changes on their week pages), with referential checks.
+- Hub: `actions.removeMany`; `isDone` treats `{ reading: true }` as not done, so the library's "Reading" state is a `resource` row; toasts render in the top layer and inside open modal dialogs, so they are never under a backdrop; navigating to `/about#creator` scrolls to and focuses the target.
+- A new demo or account without a saved start date starts today (it used to show the plan as complete); accounts that already have progress keep `meta.start_date` until they change it. Public pages are unchanged.
+- Settings: plan history (shifts and new runs, with undo of the one that set the current start) and "Time you have" (weekday / weekend hours from onboarding, against the plan's expectation).
+- Today's review count is Practice's queue (due + today's new cards), so the two numbers match.
+- Practice and Progress sub-navigation sits above the page header, like Plan.
+- Track colours retuned so the three tracks pass the categorical palette validator in light and dark (`--c-learn` #007094 / #22add0, `--c-build` dark #dd8420, `--c-interview` dark #eb69a2); every contrast pair still passes.
+- Accessibility: axe-core reports no violations on any route in light or dark, public or workspace (accessible names include visible text, valid definition lists, contrast).
+- `npm test` also runs `src/features/**/*.test.ts`.
 
 ### Added
 

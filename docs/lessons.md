@@ -2,6 +2,15 @@
 
 Things that surprised us or cost time. Newest first. Format: date, what happened, what to do next time.
 
+## 2026-12-09
+
+- **Hover panels must not move the layout.** An `auto`-width hero column containing `white-space: nowrap` text that changes on hover re-wrapped the headline on every hover, moving the CTA between mousedown and mouseup so clicks were lost. Give hover-driven panels a fixed height and `contain: inline-size`.
+- **SVG drawn into `<img>` cannot load web fonts.** For the share card (canvas → PNG), import the woff2 files with Vite `?url`, fetch them once and inline them as base64 `@font-face` rules inside the SVG's `<style>`; same origin, so the canvas is not tainted. Variable fonts work with a `font-weight: 100 900` range.
+- **A modal `<dialog>` makes everything else inert, including toasts.** A `z-index` cannot lift them over the backdrop. The toast region is now a `popover="manual"` element (top layer) that moves into the topmost open modal while one is open.
+- **A plan default date in the past reads as "Plan complete".** `meta.start_date` is the creator's start; fresh workspaces now start today and pin that date with their first progress row. Workspaces that already have progress keep the old default, so nobody's day number moves.
+- **axe's `label-content-name-mismatch` catches `aria-label` that replaces visible text** ("Search and commands" on a button showing "Search ⌘K", "Day 3, Fri…" on a tile showing "Fri 3"). Prefer visible text plus a `visually-hidden` suffix over `aria-label`. Multi-line SVG `<text>` concatenates without spaces, so add a trailing space per line.
+- **Run the dataviz palette validator on track colours, not just WCAG pairs.** The dark track colours passed contrast but sat above the categorical lightness band; the light cyan was below the chroma floor. Retune in OKLCH, then re-run `check-contrast.mjs` (it now also checks track text on wells, where `<code>` strings sit).
+
 ## 2026-12-08
 
 - **Ship content once, not per page.** Passing the roadmap as island props would serialise it into each of the 108 pages. A tiny Vite plugin (`virtual:roadmap` in `astro.config.mjs`) loads and validates `roadmap.yaml` through `loadRoadmap` and exposes it as one cached JS module, so a bad YAML still fails the build.
