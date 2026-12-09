@@ -34,6 +34,8 @@ export function sampleProgress(data: Roadmap, plan: Plan) {
     const d = 3 + i;
     items[`card:q:${q.id}`] = { s: i < 3 ? 24 : 6, d: 5, due: '', last: '', first: '', reps: 2, lapses: 0, at: at(d, 8), h: [[at(d, 8), 3], [at(d + 2, 8), 3]] };
   });
+  items['spend:s1'] = { prov: data.copy.budget_providers[0], amt: 1.8, note: '', day: 12, at: at(12, 18) };
+  items['spend:s2'] = { prov: data.copy.budget_providers[1] ?? 'Other', amt: 2.4, note: '', day: 15, at: at(15, 18) };
   items[`retro:${data.weeks[0].id}`] = { at: at(7, 21), answers: {}, rating: 4 };
   items[`retro:${data.weeks[1].id}`] = { at: at(14, 21), answers: {}, rating: 3 };
   const now = (() => { const x = plan.dateOf(SAMPLE_DAY); return new Date(x.getFullYear(), x.getMonth(), x.getDate(), 20, 30); })();

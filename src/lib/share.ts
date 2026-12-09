@@ -100,10 +100,10 @@ export function shareSvg(x: ShareData): string {
 <style>${x.fontCss ?? ''}
 text{font-family:'Geist Variable',Geist,system-ui,sans-serif;fill:${c.text}}
 .d{font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',Georgia,serif;font-weight:720;letter-spacing:-0.035em}
-.e,.m,.n{font-family:'Geist Mono Variable','Geist Mono',ui-monospace,monospace}
+.e,.m{font-family:'Geist Mono Variable','Geist Mono',ui-monospace,monospace}
 .e{font-size:15px;letter-spacing:.09em;fill:${c.subtle};font-weight:500}
 .m{font-size:13px;fill:${c.subtle};font-weight:500}
-.n{font-size:40px;font-weight:600;letter-spacing:-0.03em}
+.n{font-size:42px;font-weight:650;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .l{font-size:17px;fill:${c.muted}}
 .a{font-size:24px;font-weight:600}
 .w{font-size:26px;fill:${c.muted};font-weight:500}
@@ -115,7 +115,7 @@ ${mark}
 <text class="a" x="${M + 62}" y="${M + 10}">${esc(x.appName)}</text>
 ${x.name ? `<text class="l" x="${M + 62}" y="${M + 36}">${esc(x.name)}</text>` : ''}
 <text class="e" x="${W - M}" y="${M + 6}" text-anchor="end">FIG. 1 — ${x.days} DAYS · 3 TRACKS</text>
-<text class="d" x="${M - 4}" y="246" font-size="112">Day ${x.day}<tspan font-size="44" fill="${c.muted}" dx="14">of ${x.days}</tspan></text>
+<text class="d" x="${M - 4}" y="246" font-size="112">Day ${x.day}<tspan font-size="44" fill="${c.muted}" dx="18" letter-spacing="-0.01em">of ${x.days}</tspan></text>
 <text class="w" x="${M}" y="294">${esc(x.week)}</text>
 ${statsSvg}
 <rect x="${M}" y="${barY}" width="${barW}" height="${barH}" rx="4" fill="${c.sunken}"/>
@@ -125,6 +125,6 @@ ${dow}
 ${cells}
 <text class="m" x="${gx}" y="${ky + 12}">1 SQUARE = 1 DAY</text><text class="m" x="${r0 - 8}" y="${ky + 12}" text-anchor="end">LESS</text>${ramp}<text class="m" x="${W - M}" y="${ky + 12}" text-anchor="end">MORE</text>
 <text class="m" x="${M}" y="${H - 44}">${esc(x.site.toUpperCase())}</text>
-<text class="m" x="${W - M}" y="${H - 44}" text-anchor="end">${x.mastered[0]}/${x.mastered[1]} CONCEPTS MASTERED</text>
+<text class="m" x="${W - M}" y="${H - 44}" text-anchor="end">${x.mastered[0]}/${x.mastered[1]} CARDS MASTERED</text>
 </svg>`;
 }

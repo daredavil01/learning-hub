@@ -22,6 +22,7 @@ export function Celebrate() {
   const [dialog, setDialog] = useState<(Milestone & { context?: string }) | null>(null);
   const handled = useRef(new Set<string>());
   const prevMode = useRef(mode);
+  const pendingToasts = useRef<(() => void) | null>(null);
 
   // Switching storage (demo ↔ account) starts over: the new item map has its own records.
   if (prevMode.current !== mode) { prevMode.current = mode; handled.current.clear(); }
@@ -48,13 +49,20 @@ export function Celebrate() {
       setDialog({ ...big, context: rm?.condition ?? contextFor(big, model) });
       if (settings.celebrate === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(confetti, 80);
     }
-    for (const t of toasts) hub.actions.toast(`Milestone: ${t.title}`, { tone: 'success', action: { label: 'See all', run: () => hub.actions.navigate({ name: 'progress' }) } });
+    // Toasts would sit under the modal's backdrop, so they wait until the dialog closes.
+    const show = () => { for (const t of toasts) hub.actions.toast(`Milestone: ${t.title}`, { tone: 'success', action: { label: 'See all', run: () => hub.actions.navigate({ name: 'progress' }) } }); };
+    if (big) pendingToasts.current = show; else show();
   }, [model]);
 
   if (!dialog) return null;
-  const close = () => setDialog(null);
+  const close = () => {
+    setDialog(null);
+    const t = pendingToasts.current;
+    pendingToasts.current = null;
+    if (t) setTimeout(t, 250);
+  };
   return (
-    <Dialog open onClose={close} size="sm" title={dialog.title} hideTitle className="prog-cele">
+    <Dialog open onClose={close} size="sm" title={dialog.title} hideTitle className="prog-cele" initialFocus=".prog-cele-go">
       <div className="prog-cele-body">
         <div className="prog-cele-badge" aria-hidden="true">
           <LogoMark size={56} />
@@ -65,7 +73,7 @@ export function Celebrate() {
         {dialog.context && <p className="muted">{dialog.context}</p>}
         <div className="prog-cele-actions">
           <Button onClick={() => { close(); hub.actions.navigate('/progress?share=1'); }} icon="share">Share card</Button>
-          <Button variant="primary" onClick={close} autoFocus>Keep going</Button>
+          <Button variant="primary" onClick={close} className="prog-cele-go">Keep going</Button>
         </div>
       </div>
     </Dialog>

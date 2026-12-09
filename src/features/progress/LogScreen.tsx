@@ -1,7 +1,7 @@
 // Progress › Log: every plan day so far as a timeline (open and edit any past day's capture, not only days
 // that already have one), weekly reviews between the weeks, a filter for Stuck lines, and the hours entries
 // list where a wrong entry can be removed (hours are append-only: correct by removing and adding again).
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { useHub } from '../../app/hub.tsx';
 import { Link, useRouter } from '../../app/router.tsx';
 import { Badge, Button, Card, Chip, EmptyState, Icon, NoteBox, PageHeader, Tabs, TrackChip, buttonClass } from '../../ui/index.ts';
@@ -53,12 +53,18 @@ function Timeline() {
   const [q, setQ] = useState('');
   const last = status === 'before' ? 0 : Math.min(dayIndex, plan.days);
   const openParam = Number(search.get('day'));
-  const [open, setOpen] = useState<number | null>(openParam >= 1 && openParam <= plan.days ? openParam : last || null);
+  const [open, setOpen] = useState<number | null>(openParam >= 1 && openParam <= plan.days ? openParam : null);
+  const touched = useRef(false);
+  // Open today's entry once progress (and the start date) has loaded, unless a day was asked for or picked.
+  useEffect(() => {
+    if (!touched.current && hub.ready && !(openParam >= 1)) setOpen(last || null);
+  }, [hub.ready, last]);
   const hours = useMemo(() => hoursEntries(items), [items]);
   const hoursOn = (d: number) => hours.filter((e) => e.day === d).reduce((a, e) => a + e.h, 0);
   const needle = q.trim().toLowerCase();
 
   const toggle = (d: number) => {
+    touched.current = true;
     const next = open === d ? null : d;
     setOpen(next);
     setSearch({ day: next ? String(next) : null });
@@ -68,7 +74,7 @@ function Timeline() {
     return <EmptyState icon="note" title="Nothing to log yet">Day 1 is {plan.fmtLong(1)}. Your captures land here, one line a day is enough.</EmptyState>;
   }
 
-  const rows: JSX.Element[] = [];
+  const rows: ReactElement[] = [];
   let shown = 0;
   for (let d = last; d >= 1; d--) {
     const ph = plan.phaseOf(d);

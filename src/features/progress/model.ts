@@ -202,7 +202,8 @@ export function progressModel({ data, plan, items, now }: ModelIn) {
     const head = phase.number ? `Week ${phase.number}, day ${today}` : `${phase.title}, day ${today}`;
     const tail = ahead && ahead[1] >= 1 ? `, ${fmtHours(ahead[1])} ahead on ${TRACK_NAME[ahead[0]].toLowerCase()}` : '';
     sentence = p.status === 'on-track' ? `${head}: right on pace${tail}.`
-      : `${head}${tail ? `: ${tail.slice(2)},` : ':'} with about ${plural(behindDays, 'day')} of blocks still open.`;
+      : tail ? `${head}: ${tail.slice(2)}, with about ${plural(behindDays, 'day')} of blocks still open.`
+        : `${head}: about ${plural(behindDays, 'day')} of blocks still open. Today can fold them back in.`;
   }
 
   return {

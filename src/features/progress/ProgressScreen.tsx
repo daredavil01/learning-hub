@@ -37,7 +37,7 @@ export function ProgressScreen() {
 
       {sample && (
         <Card variant="sunken" className="prog-sample" aria-label="About this sample">
-          <Badge tone="signal">Sample</Badge>
+          <Badge tone="info">Sample</Badge>
           <p>This is what Progress looks like on <b>day {SAMPLE_DAY}</b> of a run: made-up data, real charts. Every number below comes from ticking blocks, logging time and writing a line a day.</p>
           <Button variant="primary" onClick={() => hub.actions.startDemo({ onboarding: true })}>Try it free</Button>
         </Card>

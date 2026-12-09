@@ -52,7 +52,7 @@ export function shareDataFrom(hub: ReturnType<typeof useHub>, m: ProgressModel, 
   const day = m.status === 'after' ? m.days : m.status === 'before' ? 1 : m.today;
   const ph = plan.phaseOf(day);
   const mastered = m.snapshot.mastered;
-  const conceptCount = data.concepts?.nodes.length ?? data.questions.length;
+  const conceptCount = data.questions.length + (data.concepts?.nodes.length ?? 0);
   return {
     appName: data.meta.name, site: typeof location !== 'undefined' ? location.host : new URL(data.meta.repo).host,
     name: withName && hub.settings.displayName ? hub.settings.displayName : undefined, theme,
