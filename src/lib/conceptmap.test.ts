@@ -20,3 +20,14 @@ test('columns by week, rows reordered to remove crossings', () => {
 test('related: ancestors and descendants only', () => {
   assert.deepEqual([...related(nodes, 'embeddings')].sort(), ['attention', 'embeddings', 'rag']);
 });
+
+test('neighbour: arrows move within and across columns', async () => {
+  const { neighbour } = await import('./conceptmap.ts');
+  const l = layout(nodes);
+  const first = l.nodes.find((n) => n.col === 1 && n.row === 0)!;
+  assert.equal(neighbour(l.nodes, first.id, 'up'), undefined);
+  assert.equal(neighbour(l.nodes, first.id, 'down'), l.nodes.find((n) => n.col === 1 && n.row === 1)!.id);
+  assert.equal(neighbour(l.nodes, first.id, 'left'), undefined);
+  assert.equal(neighbour(l.nodes, first.id, 'right'), l.nodes.find((n) => n.col === 2 && n.row === 0)!.id);
+  assert.equal(neighbour(l.nodes, 'nope', 'right'), undefined);
+});

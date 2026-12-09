@@ -68,3 +68,18 @@ export const crossings = (nodes: CNode[], placed: Placed[]) => {
   }
   return c;
 };
+
+/** Arrow-key navigation on the map: left/right = nearest row in the neighbouring column, up/down = same column. */
+export function neighbour(placed: Placed[], id: string, dir: 'left' | 'right' | 'up' | 'down'): string | undefined {
+  const me = placed.find((p) => p.id === id);
+  if (!me) return undefined;
+  const cols = [...new Set(placed.map((p) => p.col))].sort((a, b) => a - b);
+  if (dir === 'up' || dir === 'down') {
+    const want = me.row + (dir === 'up' ? -1 : 1);
+    return placed.find((p) => p.col === me.col && p.row === want)?.id;
+  }
+  const ci = cols.indexOf(me.col) + (dir === 'left' ? -1 : 1);
+  if (ci < 0 || ci >= cols.length) return undefined;
+  const inCol = placed.filter((p) => p.col === cols[ci]);
+  return inCol.reduce((best, p) => (Math.abs(p.row - me.row) < Math.abs(best.row - me.row) ? p : best), inCol[0])?.id;
+}
