@@ -89,11 +89,11 @@ export function buildDeck({ data, items, today, planDay, weekStart, legacyDate }
     });
   });
 
-  // Interview questions. An optional `week` on the question delays it (requested in docs/redesign/requests/practice.md);
+  // Interview questions. The question's optional `week` delays it until that week starts;
   // without one it is open from day 1 and sorts after the concepts of the weeks already started.
   data.questions.forEach((q, i) => {
     const id = `q:${q.id}`;
-    const week = (q as { week?: string }).week;
+    const week = q.week;
     let state = stateOf(id), legacy = false;
     if (!state) {
       const rating = items[`flashcard:${q.id}`];

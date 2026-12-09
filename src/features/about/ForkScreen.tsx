@@ -5,8 +5,6 @@ import { useState } from 'react';
 import { useHub } from '../../app/hub.tsx';
 import { Link } from '../../app/router.tsx';
 import { Icon, PageHeader, buttonClass } from '../../ui/index.ts';
-import { FORK } from './copy.ts';
-import { useHashScroll } from './AboutScreen.tsx';
 
 /** What each top-level key of roadmap.yaml holds (unknown keys still list with their size). */
 const KEYS: Record<string, string> = {
@@ -49,20 +47,19 @@ export function ForkScreen() {
   const { meta } = data;
   const repoName = meta.repo.replace(/\/$/, '').split('/').pop() ?? 'learning-hub';
   const ext = <span className="visually-hidden"> (opens in a new tab)</span>;
-  useHashScroll();
 
   return (
     <div className="ab fk">
       <PageHeader
         eyebrow="Fork"
         title="Make it yours"
-        lede={FORK.lede}
+        lede={data.copy.about.fork_lede}
         actions={<>
           <a href={`${meta.repo}/fork`} target="_blank" rel="noopener" className={buttonClass('primary')}><Icon name="github" size={16} />Fork on GitHub{ext}</a>
           <a href={meta.repo} target="_blank" rel="noopener" className={buttonClass('secondary')}>View source{ext}</a>
         </>}
       >
-        <p className="hint fk-time"><Icon name="clock" size={14} />{FORK.time}</p>
+        <p className="hint fk-time"><Icon name="clock" size={14} />{data.copy.about.fork_time}</p>
       </PageHeader>
 
       <ol className="fk-steps list-plain">

@@ -2,6 +2,7 @@
 //
 // const { route, navigate, search, setSearch } = useRouter();
 // navigate({ name: 'week', week: 'w3' });           pushState, scroll to top, title, focus the page h1
+// navigate('/about#creator');                       … or scroll to and focus the #fragment's element
 // navigate('/plan/library?week=w3', { replace: true });
 // <Link to={{ name: 'today', day: 17 }}>Day 17</Link>   real <a href>; plain clicks stay in the island
 // <SubNav label="Plan" items={[{ to: { name: 'plan' }, label: 'Path' }, …]} />   sub-destination tabs
@@ -37,6 +38,7 @@ export function RouterProvider({ initial, titles, children }: { initial: Route; 
   const [search, setSearchState] = useState(() => new URLSearchParams());
   const pendingFocus = useRef(false);
   const pendingScroll = useRef<number | null>(null);
+  const pendingHash = useRef('');
   const titlesRef = useRef(titles);
   titlesRef.current = titles;
 
@@ -71,6 +73,7 @@ export function RouterProvider({ initial, titles, children }: { initial: Route; 
     setRoute(next);
     setSearchState(new URLSearchParams(url.search));
     pendingScroll.current = opts.scroll === false ? null : 0;
+    pendingHash.current = opts.scroll === false ? '' : url.hash;
     pendingFocus.current = !same || !opts.replace;
   }, []);
 
@@ -82,9 +85,21 @@ export function RouterProvider({ initial, titles, children }: { initial: Route; 
     setSearchState(sp);
   }, []);
 
-  // After a navigation renders: title, scroll, focus on the page's h1.
+  // After a navigation renders: title, scroll, focus on the page's h1 (or on the #fragment's target).
   useEffect(() => {
     document.title = titleFor(route, titlesRef.current);
+    const hash = pendingHash.current;
+    pendingHash.current = '';
+    const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) {
+      pendingScroll.current = null;
+      pendingFocus.current = false;
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+        target.focus({ preventScroll: true });
+      });
+    }
     if (pendingScroll.current !== null) {
       const y = pendingScroll.current;
       pendingScroll.current = null;

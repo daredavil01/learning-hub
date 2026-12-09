@@ -6,6 +6,7 @@ test('readers accept v0 and v1 shapes', () => {
   assert.equal(isDone(true), true);
   assert.equal(isDone({ at: '2026-12-08T10:00:00Z' }), true);
   assert.equal(isDone({ at: 'x', skipped: true }), false);
+  assert.equal(isDone({ at: 'x', reading: true }), false);
   assert.equal(isDone(undefined), false);
   assert.equal(doneAt(true), undefined);
   assert.equal(doneAt({ at: 'x' }), 'x');

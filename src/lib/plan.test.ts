@@ -59,3 +59,15 @@ test('reschedule date helpers', async () => {
   assert.equal(nextMondayIso(new Date(2026, 11, 14)), '2026-12-21'); // Mon → the one after
   assert.equal(nextMondayIso(new Date(2026, 11, 13)), '2026-12-14'); // Sun → tomorrow
 });
+
+test('roadmap schema rejects unknown weeks on questions and ecosystem entries', async () => {
+  const { roadmapSchema } = await import('./roadmap.ts');
+  const bad = structuredClone(data);
+  bad.questions[0].week = 'w99';
+  bad.ecosystem[0].weeks = ['nope'];
+  const r = roadmapSchema.safeParse(bad);
+  assert.equal(r.success, false);
+  const msg = (r.error?.issues ?? []).map((i) => i.message).join('\n');
+  assert.match(msg, /question [a-z0-9-]+: unknown week "w99"/);
+  assert.match(msg, /unknown week "nope"/);
+});

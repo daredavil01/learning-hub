@@ -116,8 +116,7 @@ export const projectField = (hub: Hub, projectId: string, field: 'repo' | 'demo'
 };
 
 // ── 2026 ecosystem changes that touch a week ────────────────────────────────────────────────────
-// roadmap.yaml has no week field on ecosystem entries (requested in docs/redesign/requests/plan.md), so
-// match the distinctive names in each entry's title (MCP, OWASP, Langfuse …) against the week's text.
+// Each entry's `weeks` in roadmap.yaml decides. Entries without it (forks) fall back to matching the distinctive names in each entry's title (MCP, OWASP, Langfuse …) against the week's text.
 // A name only counts if it appears in at most two weeks, so generic words never match everywhere.
 const GENERIC = new Set(['the', 'for', 'top', 'and', 'its', 'to', 'of', 'spec', 'free', 'edition', 'still', 'uses', 'closed', 'acquired', 'acquire',
   'acquisition', 'applications', 'repository', 'archived', 'advisory', 'exploited', 'injection', 'agent', 'agents', 'agentic', 'claude', 'llm', 'sql', 'networks']);
@@ -132,6 +131,8 @@ export function ecosystemByWeek(data: Roadmap): Map<string, Eco[]> {
   const texts = new Map(data.weeks.map((w) => [w.id, weekText(data, w)]));
   const out = new Map<string, Eco[]>();
   for (const e of data.ecosystem) {
+    // The entry's own `weeks` wins; the name match below is the fallback for forks that leave it out.
+    if (e.weeks?.length) { for (const w of e.weeks) out.set(w, [...(out.get(w) ?? []), e]); continue; }
     const names = e.title.split(/[\s/(),]+/).map((t) => t.replace(/[^A-Za-z0-9.-]/g, '')).filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !GENERIC.has(t.toLowerCase()));
     const hits = new Set<string>();
     for (const n of names) {
@@ -147,10 +148,11 @@ export function ecosystemByWeek(data: Roadmap): Map<string, Eco[]> {
 // ── library filters (URL query) ─────────────────────────────────────────────────────────────────
 export type LibStatus = 'all' | 'todo' | 'reading' | 'done';
 export type LibFilter = { q: string; week: string; type: string; prio: string; status: LibStatus };
-export const READING_SETTING = 'library_reading';
+/** Resources marked "reading": `resource:{id}` → `{ at, reading: true }` (not done for isDone). */
 export function readingSet(hub: Hub): Set<string> {
-  const v = hub.get('setting', READING_SETTING);
-  return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const out = new Set<string>();
+  for (const [id, v] of hub.list<{ reading?: boolean } | null>('resource')) if (v && typeof v === 'object' && v.reading) out.add(id);
+  return out;
 }
 export function filterResources(data: Roadmap, f: LibFilter, isDone: (id: string) => boolean, reading: Set<string>) {
   const q = f.q.trim().toLowerCase();

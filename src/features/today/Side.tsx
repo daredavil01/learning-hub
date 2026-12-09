@@ -5,6 +5,7 @@ import { useHub } from '../../app/hub.tsx';
 import { Link } from '../../app/router.tsx';
 import { Button, Icon, ProgressBar, TRACK_LABEL } from '../../ui/index.ts';
 import type { Track } from '../../lib/plan.ts';
+import { useDeck } from '../practice/index.ts';
 import { fmtHours, plural, TRACKS, type TodayModel } from './model.ts';
 
 export function ReviewCard({ m, day }: { m: TodayModel; day: number }) {
@@ -12,13 +13,15 @@ export function ReviewCard({ m, day }: { m: TodayModel; day: number }) {
   const weekend = plan.dowOf(day) >= 5;
   const phase = plan.phaseOf(day);
   const retroDue = weekend && !!phase.number && !isOn('retro', phase.id);
+  // Same count as Practice: due cards plus today's unlocked new ones.
+  const due = useDeck().summary.queue.length;
   return (
     <section className="today-side-card" aria-labelledby="rev-h">
       <h2 id="rev-h" className="today-label">Review</h2>
-      {m.due > 0 ? (
+      {due > 0 ? (
         <div className="today-side-row">
-          <p><span className="today-big num">{m.due}</span> {m.due === 1 ? 'card' : 'cards'} due</p>
-          <Link className="btn btn-primary btn-sm" to={{ name: 'review' }}>Start review</Link>
+          <p><span className="today-big num">{due}</span> {due === 1 ? 'card' : 'cards'} to review</p>
+          <Link className="btn btn-primary btn-sm" to="/practice/review?start=1">Start review</Link>
         </div>
       ) : (
         <div className="today-side-row">

@@ -98,7 +98,7 @@ function DayView({ day, m }: { day: number; m: ReturnType<typeof useTodayModel> 
       {mode === 'public' && (
         <aside className="today-sample" aria-label="Sample day">
           <Icon name="sparkles" size={18} />
-          <p><strong>A sample day from the plan.</strong> Tick a block or start a timer to try it: no account needed, progress stays in this browser.</p>
+          <p><strong>{hub.data.copy.today.sample_title}</strong> {hub.data.copy.today.sample_body}</p>
           <Button variant="primary" size="sm" onClick={() => actions.startDemo({ onboarding: true, then: () => actions.navigate({ name: 'today', day }) })}>Try this day</Button>
         </aside>
       )}

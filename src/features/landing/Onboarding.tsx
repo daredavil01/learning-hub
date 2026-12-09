@@ -9,7 +9,7 @@ import { useHub } from '../../app/hub.tsx';
 import { createPlan, parseDate, toIso } from '../../lib/plan.ts';
 import { itemKey } from '../../lib/store.ts';
 import { Button, DayGrid, Dialog, type DayCell } from '../../ui/index.ts';
-import { ONBOARDING as T, fill } from './copy.ts';
+import { fill } from '../../lib/text.ts';
 
 type StartChoice = 'today' | 'monday' | 'pick';
 const WEEKDAY_H = [{ v: 1, label: '1 h' }, { v: 2, label: '2 h' }, { v: 3, label: '3 h' }];
@@ -19,6 +19,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const { data, items, actions } = useHub();
+  const T = data.copy.onboarding;
   const hasRace = data.weeks.some((w) => w.race);
   const steps = hasRace ? 3 : 2;
 
@@ -154,6 +155,7 @@ function Preview({ plan, race }: { plan: ReturnType<typeof createPlan>; race: bo
 
 function Hours({ wk, we, setWk, setWe }: { wk: number; we: number; setWk: (n: number) => void; setWe: (n: number) => void }) {
   const { data } = useHub();
+  const T = data.copy.onboarding;
   const planTotal = data.meta.hours.learn + data.meta.hours.build + data.meta.hours.interview;
   const planWeekly = planTotal / (data.meta.days / 7);
   const weekly = wk * 5 + we * 2;
@@ -196,6 +198,7 @@ function Segmented({ legend, name, opts, value, onChange }: { legend: string; na
 
 function Race({ skipRace, setSkipRace, startIso }: { skipRace: boolean; setSkipRace: (b: boolean) => void; startIso: string }) {
   const { data } = useHub();
+  const T = data.copy.onboarding;
   const race = data.weeks.find((w) => w.race)!;
   const withRace = useMemo(() => createPlan(data, { startDate: startIso, skipRace: false }), [data, startIso]);
   const before = data.weeks[data.weeks.indexOf(race) - 1];

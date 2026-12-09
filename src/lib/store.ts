@@ -20,8 +20,9 @@ export const splitKey = (key: string): [Kind, string] => {
 };
 
 // ── Readers that accept both the v0 and v1 value shapes. ───────────────────────────────────────────
-/** Toggle kinds: v0 stored `true`, v1 stores `{ at }`. `{ skipped: true }` is not done. */
-export const isDone = (v: unknown) => !!v && !(typeof v === 'object' && (v as { skipped?: boolean }).skipped);
+/** Toggle kinds: v0 stored `true`, v1 stores `{ at }`. `{ skipped: true }` and `{ reading: true }` are not done. */
+export const isDone = (v: unknown) =>
+  !!v && !(typeof v === 'object' && ((v as { skipped?: boolean }).skipped || (v as { reading?: boolean }).reading));
 /** When a toggle was set, if known (v1 `{ at }` values only). */
 export const doneAt = (v: unknown): string | undefined =>
   v && typeof v === 'object' && typeof (v as { at?: unknown }).at === 'string' ? (v as { at: string }).at : undefined;
@@ -40,6 +41,8 @@ export interface Store {
   remove(kind: Kind, id: string): Promise<void>;
   /** Write many rows at once (demo → account import). */
   setMany(rows: [Kind, string, unknown][]): Promise<void>;
+  /** Delete many rows at once (Undo of a bulk write). */
+  removeMany(rows: [Kind, string][]): Promise<void>;
 }
 
 export const LOCAL_KEY = 'ai60-hub-progress';
@@ -73,6 +76,7 @@ export function localStore(): Store {
     set: async (kind, id, value) => update((items) => { items[itemKey(kind, id)] = value; }),
     remove: async (kind, id) => update((items) => { delete items[itemKey(kind, id)]; }),
     setMany: async (rows) => update((items) => { for (const [k, id, v] of rows) items[itemKey(k, id)] = v; }),
+    removeMany: async (rows) => update((items) => { for (const [k, id] of rows) delete items[itemKey(k, id)]; }),
   };
 }
 
@@ -110,6 +114,16 @@ export function supabaseStore(client: SupabaseClient, userId: string): Store {
         const chunk = rows.slice(i, i + 500).map(([kind, item_id, value]) => ({ user_id: userId, kind, item_id, value, updated_at: at }));
         const { error } = await client.from('progress').upsert(chunk);
         if (error) throw error;
+      }
+    },
+    async removeMany(rows) {
+      const byKind = new Map<Kind, string[]>();
+      for (const [kind, id] of rows) byKind.set(kind, [...(byKind.get(kind) ?? []), id]);
+      for (const [kind, ids] of byKind) {
+        for (let i = 0; i < ids.length; i += 200) {
+          const { error } = await client.from('progress').delete().eq('user_id', userId).eq('kind', kind).in('item_id', ids.slice(i, i + 200));
+          if (error) throw error;
+        }
       }
     },
   };

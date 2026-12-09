@@ -48,11 +48,11 @@
   --c-volt-text:     light-dark(#4a6500, #d2ff4d);
 
   /* ── Tracks ───────────────────────────────────────────────────────────── */
-  --c-learn:         light-dark(#0a7590, #52cbe8);   /* cyan: absorb */
+  --c-learn:         light-dark(#00759a, #22add0);   /* cyan: absorb */
   --c-learn-soft:    light-dark(#ddf2f7, #0d2a35);
-  --c-build:         light-dark(#a94d00, #ffa850);   /* amber: construct */
+  --c-build:         light-dark(#a94d00, #dd8420);   /* amber: construct */
   --c-build-soft:    light-dark(#fcebd8, #33220f);
-  --c-interview:     light-dark(#b3226a, #ff7ab6);   /* rose: perform */
+  --c-interview:     light-dark(#b3226a, #eb69a2);   /* rose: perform */
   --c-interview-soft:light-dark(#fbe3ef, #37142b);
   --c-on-track:      light-dark(#ffffff, #0a0d18);   /* text on a solid track fill */
 

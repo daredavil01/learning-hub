@@ -7,7 +7,7 @@ import { useHub } from '../../app/hub.tsx';
 import { Link } from '../../app/router.tsx';
 import { fmtMin, type Task } from '../../lib/plan.ts';
 import { Icon } from '../../ui/index.ts';
-import { fill } from './copy.ts';
+import { fill } from '../../lib/text.ts';
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DOW_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];

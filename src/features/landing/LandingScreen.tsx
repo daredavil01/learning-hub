@@ -7,7 +7,7 @@ import { Link } from '../../app/router.tsx';
 import { Button, Icon, TRACK_LABEL, buttonClass } from '../../ui/index.ts';
 import type { Track } from '../../lib/plan.ts';
 import { CreatorCard } from '../about/Creator.tsx';
-import { LANDING as L, fill } from './copy.ts';
+import { fill } from '../../lib/text.ts';
 import { HeroGrid } from './HeroGrid.tsx';
 import { DayPreview } from './DayPreview.tsx';
 import { Previews } from './Previews.tsx';
@@ -16,6 +16,7 @@ const TRACKS: Track[] = ['learn', 'build', 'interview'];
 
 export function LandingScreen() {
   const { data, plan, mode, actions } = useHub();
+  const L = data.copy.landing;
   const { meta } = data;
   const hours = meta.hours.learn + meta.hours.build + meta.hours.interview;
   const numbered = data.weeks.filter((w) => w.number);

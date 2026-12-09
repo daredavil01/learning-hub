@@ -11,7 +11,7 @@ import { addDaysIso, createPlan, fmtMin, parseDate, toIso } from '../../lib/plan
 import { backlog, catchupDay } from '../../lib/catchup.ts';
 import { newId, stamp } from '../../lib/store.ts';
 import { safeGet, safeSet } from '../../app/hub.tsx';
-import { nextCheckpoint, plural, taskState, type CatchupRec, type TodayModel } from './model.ts';
+import { fill, nextCheckpoint, plural, taskState, type CatchupRec, type TodayModel } from './model.ts';
 
 const DISMISS_KEY = 'ai60-catchup-dismissed';
 const BUDGETS = [60, 120, 180, 240, 300];
@@ -25,13 +25,13 @@ export const catchupDismissed = (todayKey: string) => safeGet(DISMISS_KEY) === t
 
 /** Banner shown on today's page when the learner is behind. */
 export function CatchUpBanner({ m, onOpen, onDismiss }: { m: TodayModel; onOpen: () => void; onDismiss: () => void }) {
-  const { plan } = useHub();
+  const { plan, data } = useHub();
   const last = m.lastActive ? `last active ${plan.fmtLong(m.lastActive)}` : null;
   return (
     <section className="today-banner" aria-labelledby="catchup-h">
       <span className="today-banner-icon" aria-hidden="true"><Icon name="rotate" size={18} /></span>
       <div className="today-banner-text">
-        <h2 id="catchup-h" className="today-banner-title">Welcome back. You're {plural(m.behindDays, 'day')} behind plan.</h2>
+        <h2 id="catchup-h" className="today-banner-title">{fill(data.copy.today.welcome_back, { behind: plural(m.behindDays, 'day') })}</h2>
         <p>{plural(m.pace.behind, 'block')} open, about {fmtMin(m.pace.missedMin)}{last ? ` · ${last}` : ''}. Pick a way back; every option can be undone.</p>
       </div>
       <div className="today-banner-actions">
@@ -92,7 +92,7 @@ export function CatchUpSheet({ open, onClose, m }: { open: boolean; onClose: () 
       actions.setMany(ids.map((id) => ['task', id, stamp({ skipped: true })]));
       actions.toast(`Skipped ${plural(ids.length, 'missed block')}. They no longer count as behind.`, {
         tone: 'success',
-        action: { label: 'Undo', run: () => ids.forEach((id) => actions.remove('task', id)) },
+        action: { label: 'Undo', run: () => actions.removeMany(ids.map((id) => ['task', id] as ['task', string])) },
       });
     } else return;
     onClose();

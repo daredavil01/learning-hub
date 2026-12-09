@@ -66,6 +66,7 @@ const blocks = z.strictObject({
   weekend: z.array(listBlock).min(1),
   final: z.array(listBlock).min(1),
 });
+const titled = z.strictObject({ title: text, body: text });
 const copy = z.strictObject({
   weekly_hours: text,
   weekday_label: text,
@@ -83,6 +84,38 @@ const copy = z.strictObject({
   staying_current: text,
   rest_day: text, // {event} = race name
   race_day: text,
+  review_intro: text,
+  mocks_intro: text,
+  quiz_intro: text,
+  mock_scorecard: z.array(text).min(1), // slugified labels key saved mock scores
+  today: z.strictObject({
+    sample_title: text, sample_body: text,
+    before_one: text, before_many: text, before_lede: text,
+    finish_title: text, finish_public: text, finish_user: text,
+    welcome_back: text,
+  }),
+  landing: z.strictObject({
+    hero_title: text, hero_hint: text, grid_hint: text,
+    tracks_title: text, tracks_lede: text, path_title: text, path_lede: text,
+    day_title: text, day_lede: text, day_note: text, practice_title: text, practice_lede: text,
+    features: z.strictObject({ review: titled, quiz: titled, map: titled, streak: titled }),
+    ship_title: text, fork_title: text, fork_lede: text, creator_title: text, closing_title: text, closing_body: text,
+  }),
+  onboarding: z.strictObject({
+    title: text, skip: text,
+    start_q: text, start_hint: text, start_today: text, start_monday: text, start_monday_note: text, start_pick: text,
+    hours_q: text, hours_hint: text, hours_weekdays: text, hours_weekends: text,
+    fit_more: text, fit_match: text, fit_tight: text, fit_short: text,
+    race_q: text, race_hint: text, race_keep: text, race_keep_note: text, race_skip: text, race_skip_note: text,
+    finish: text, done_toast: text,
+  }),
+  about: z.strictObject({
+    shape_title: text, tracks_title: text, rhythm_title: text, rhythm_lede: text, saved_title: text, saved_lede: text,
+    modes: z.strictObject({ public: titled, demo: titled, user: titled }),
+    planned: text, licence_title: text,
+    licences: z.array(z.strictObject({ label: text, value: text, url: z.url() })),
+    credits: text, more_title: text, fork_lede: text, fork_time: text,
+  }),
 });
 
 // ── v1 curriculum (docs/redesign/research/04-content-schema-notes.md). ─────────────────────────────
@@ -193,7 +226,8 @@ const roadmapObject = z
     readme_template: z.array(text),
     existing_projects: z.array(z.strictObject({ name: text, what: text, role: text })),
     ideas: z.array(z.strictObject({ name: text, verdict: text })),
-    questions: z.array(z.strictObject({ id: slug, q: text, points: z.array(text).min(1) })).min(1),
+    // week: the week whose topic the question tests; its review card unlocks then (no week = open from day 1).
+    questions: z.array(z.strictObject({ id: slug, week: slug.optional(), q: text, points: z.array(text).min(1) })).min(1),
     dsa: z.array(z.strictObject({ id: slug, label: text, target: z.number().int().min(1) })),
     mocks: z.array(z.strictObject({ id: slug, title: text, when: text })),
     interview_loops: z.array(text),
@@ -206,6 +240,7 @@ const roadmapObject = z
         title: text,
         meaning: text,
         url: z.url().optional(),
+        weeks: z.array(slug).optional(), // weeks where this change matters (shown on their week pages)
       }),
     ),
     blocks,
@@ -267,6 +302,8 @@ function checkContent(r: z.infer<typeof roadmapObject>, fail: (message: string) 
   };
 
   for (const id of Object.keys(r.week_guides ?? {})) if (!weekIds.has(id)) fail(`week_guides: unknown week "${id}"`);
+  for (const q of r.questions) if (q.week && !weekIds.has(q.week)) fail(`question ${q.id}: unknown week "${q.week}"`);
+  for (const e of r.ecosystem) for (const w of e.weeks ?? []) if (!weekIds.has(w)) fail(`ecosystem "${e.title}": unknown week "${w}"`);
 
   unique('quizzes', r.quizzes.map((q) => q.id));
   for (const q of r.quizzes) {

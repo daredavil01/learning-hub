@@ -355,8 +355,10 @@ dialog.capture-dlg .dlg-head-bare { top: var(--space-2); right: var(--space-2); 
 
 /* ── Toasts ───────────────────────────────────────────────────────────── */
 .toasts { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-6); transform: translateX(-50%); display: grid; gap: var(--space-2); width: min(calc(100vw - 32px), 460px); pointer-events: none; }
-.is-workspace .toasts { bottom: calc(var(--space-6)); }
-@media (max-width: 900px) { .is-workspace .toasts { bottom: calc(var(--bottombar-h) + var(--space-4) + env(safe-area-inset-bottom)); } }
+/* The region is a manual popover (top layer): undo the UA popover box. */
+.toasts[popover] { inset: auto auto var(--space-6) 50%; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; height: auto; }
+/* The host is portalled to <body> (or into an open modal), so key the bottom-bar offset off <html data-workspace>. */
+@media (max-width: 900px) { :root[data-workspace] .toasts { bottom: calc(var(--bottombar-h) + var(--space-4) + env(safe-area-inset-bottom)); } }
 .toast {
   pointer-events: auto; display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-2-5) var(--space-2-5) var(--space-2-5) var(--space-4); border-radius: var(--radius-md);
@@ -371,3 +373,8 @@ dialog.capture-dlg .dlg-head-bare { top: var(--space-2); right: var(--space-2); 
 .toast-close:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
 .toast button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── Settings ─────────────────────────────────────────────────────────── */
+.settings-history { font-size: var(--text-md); }
+.settings-history summary { cursor: pointer; color: var(--c-text-muted); min-height: 24px; }
+.settings-history ul { margin-top: var(--space-2); }

@@ -908,6 +908,7 @@ ideas:
 
 questions:
   - id: rag-10m-acl
+    week: w4
     q: Design RAG over 10M documents with per-user access control.
     points:
       - Store ACLs as chunk metadata at ingestion; filter inside the vector query, not after it
@@ -915,6 +916,7 @@ questions:
       - Shard indexes by tenant; incremental re-embedding with a hash per chunk
       - Evaluate per tenant; budget embedding and query cost
   - id: rag-vs-long-context
+    week: w3
     q: "RAG vs long context vs fine-tuning: when is each right?"
     points:
       - "Under ~200k tokens of stable content: long context with prompt caching"
@@ -922,6 +924,7 @@ questions:
       - "Narrow task needing format, style or lower latency: fine-tune"
       - "Often combined: RAG for facts, a small tuned model for format"
   - id: eval-rag
+    week: w4
     q: How do you evaluate a RAG system, and how do you know your judge is right?
     points:
       - Start with error analysis on real traces
@@ -929,6 +932,7 @@ questions:
       - Score retrieval (recall@k) separately from answers (faithfulness)
       - Calibrate the judge on your own labels; binary scores; track agreement
   - id: safe-agent
+    week: w5
     q: Design an agent that takes real actions safely.
     points:
       - Plan first, then human approval before any side effect
@@ -936,6 +940,7 @@ questions:
       - Idempotency keys on every write
       - Trace each step; cap steps, time and spend
   - id: mcp-vs-functions
+    week: w5
     q: MCP vs plain function calling.
     points:
       - "Function calling: tools defined inside one app"
@@ -943,6 +948,7 @@ questions:
       - "2026-07-28 spec: stateless core, no session handshake"
       - Large tool catalogues bloat context; load tools on demand
   - id: cut-cost-60
+    week: w8
     q: Cut LLM cost by 60% without losing quality.
     points:
       - Measure cost per request first
@@ -950,6 +956,7 @@ questions:
       - Route easy queries to smaller models
       - Semantic cache and tighter context
   - id: prompt-injection
+    week: w5
     q: Prompt-injection defences for tool-using agents.
     points:
       - Treat all tool output and retrieved text as untrusted data
@@ -957,6 +964,7 @@ questions:
       - Allow-lists and approval for risky actions
       - Map controls to OWASP LLM and Agentic Top 10
   - id: semantic-cache
+    week: w8
     q: "Semantic cache: what to cache, and how to invalidate it."
     points:
       - Match on embedding similarity with a strict threshold
@@ -964,6 +972,7 @@ questions:
       - TTL plus invalidation when source documents change
       - Skip personalised and tool-using answers
   - id: llm-gateway
+    week: w8
     q: Multi-tenant LLM gateway with per-team budgets.
     points:
       - Auth → tenant → budget check → route → provider
@@ -971,6 +980,7 @@ questions:
       - Fallbacks and retries with timeouts
       - PII redaction, logging and a cost dashboard
   - id: text-to-sql
+    week: w7
     q: "Text-to-SQL: accuracy and safety."
     points:
       - Semantic model or a curated schema prompt
@@ -978,6 +988,7 @@ questions:
       - Validate SQL before running it
       - Measure accuracy on a fixed question set
   - id: observability
+    week: w6
     q: "Observability: what goes in a trace, and which SLOs?"
     points:
       - Prompt, retrieved chunks, tool calls, tokens, cost, latency
@@ -985,6 +996,7 @@ questions:
       - Online evals on sampled traffic
       - Link traces back to eval datasets
   - id: streaming-latency
+    week: w8
     q: "Latency budget for streaming chat: time to first token vs total time."
     points:
       - Time to first token drives perceived speed
@@ -993,6 +1005,7 @@ questions:
       - Track p95, not averages
   # v1 additions (8 Dec 2026)
   - id: tokens-and-cost
+    week: w1
     q: How do you estimate the cost of an LLM feature before building it?
     points:
       - Estimate input and output tokens per request from realistic samples
@@ -1000,6 +1013,7 @@ questions:
       - Multiply by requests per user per day and by users
       - Subtract caching and batch discounts; add retries and eval traffic
   - id: sampling-settings
+    week: w1
     q: How do you choose temperature and other sampling settings?
     points:
       - Low temperature for extraction, classification and tool arguments
@@ -1007,6 +1021,7 @@ questions:
       - Tune temperature or top-p, not both
       - Low temperature reduces variance but does not make outputs deterministic
   - id: structured-output-reliability
+    week: w2
     q: How do you get reliable structured data out of an LLM?
     points:
       - Use schema-constrained structured outputs or tool calling
@@ -1014,6 +1029,7 @@ questions:
       - Retry with the validation error in the prompt, with a cap
       - Measure field-level accuracy on a labelled set
   - id: choose-embedding-model
+    week: w2
     q: How do you choose an embedding model?
     points:
       - Shortlist from a leaderboard, filtered by language, cost and dimension
@@ -1021,6 +1037,7 @@ questions:
       - Weigh index size and latency against small accuracy gains
       - Re-embedding the corpus is the price of switching later
   - id: chunking-strategy
+    week: w3
     q: How do you choose a chunking strategy?
     points:
       - Follow document structure (headings, sections, tables) before fixed sizes
@@ -1028,6 +1045,7 @@ questions:
       - Keep metadata (source, section, date, ACL) on every chunk
       - Compare two or three settings on recall@k, not intuition
   - id: why-hybrid
+    week: w3
     q: Why use hybrid search instead of vector search alone?
     points:
       - Vectors match meaning but miss exact codes, names and rare terms
@@ -1035,6 +1053,7 @@ questions:
       - Fuse with reciprocal rank fusion; no score normalisation needed
       - Measure the gain on your own eval set
   - id: reranking-tradeoff
+    week: w3
     q: When is a reranker worth its latency?
     points:
       - When the right chunk is retrieved but ranked too low to be used
@@ -1042,6 +1061,7 @@ questions:
       - Rerank only the top 20–50 candidates
       - Check the p95 cost against the recall@k or accuracy gain
   - id: reduce-hallucination
+    week: w4
     q: How do you reduce hallucinations in a RAG product?
     points:
       - Improve retrieval first; most wrong answers start with wrong context
@@ -1049,6 +1069,7 @@ questions:
       - Claim-level checks against cited chunks
       - Test with not-in-corpus and adversarial questions
   - id: judge-calibration
+    week: w4
     q: How do you build an LLM judge you can trust?
     points:
       - One judge per failure mode, with a binary pass/fail criterion
@@ -1056,6 +1077,7 @@ questions:
       - Measure agreement separately on passes and failures, on held-out data
       - Re-calibrate when the judge prompt or model changes
   - id: eval-in-ci
+    week: w4
     q: How do you stop prompt or model changes from silently breaking quality?
     points:
       - Version prompts and log the version with every request
@@ -1063,6 +1085,7 @@ questions:
       - Add every production failure to the eval set as a regression case
       - Canary new prompts or models on a slice of traffic
   - id: agent-or-workflow
+    week: w5
     q: When would you build an agent instead of a workflow?
     points:
       - Workflow when the steps are known; it is cheaper, faster and testable
@@ -1070,6 +1093,7 @@ questions:
       - Start with the simplest design and add autonomy only where evals show it helps
       - Agents need caps on steps, time and spend
   - id: tool-design-principles
+    week: w5
     q: What makes a good tool for an agent?
     points:
       - Clear name and description that say when to use it
@@ -1077,6 +1101,7 @@ questions:
       - Concise, meaningful output and actionable errors
       - Least privilege, and idempotent writes
   - id: mcp-remote-security
+    week: w5
     q: How do you secure a remote MCP server?
     points:
       - Authenticate clients (OAuth for HTTP transports) and scope tokens per tool
@@ -1084,6 +1109,7 @@ questions:
       - Separate read and write tools; require approval for writes
       - Log every call; pin and review third-party servers
   - id: long-running-agent-context
+    week: w5
     q: How do you keep a long-running agent's context under control?
     points:
       - Treat context as a budget; load tools and data just in time
@@ -1091,6 +1117,7 @@ questions:
       - Keep durable notes or state outside the context window
       - Hand focused subtasks to subagents with clean contexts
   - id: when-multi-agent
+    week: w6
     q: When is a multi-agent system worth it?
     points:
       - Broad, parallelisable tasks such as research across many sources
@@ -1098,6 +1125,7 @@ questions:
       - Costs many times the tokens of a single agent
       - Harder to debug; trace every agent and evaluate the whole system
   - id: human-in-the-loop
+    week: w6
     q: Design a human-in-the-loop approval step for an agent.
     points:
       - Agent proposes a change as a clear diff, not free text
@@ -1105,6 +1133,7 @@ questions:
       - Human approves, edits or rejects; the decision is logged in the trace
       - Resume is idempotent; timeouts default to doing nothing
   - id: agent-evals
+    week: w6
     q: How do you evaluate an agent?
     points:
       - Score final answers, tool choice and trajectories separately
@@ -1112,6 +1141,7 @@ questions:
       - Run repeated trials and report consistency, not one lucky pass
       - Track cost and latency per task alongside quality
   - id: agent-memory
+    week: w6
     q: How would you add long-term memory to an assistant?
     points:
       - Decide what is worth remembering; store structured facts, not raw transcripts
@@ -1119,6 +1149,7 @@ questions:
       - Retrieve memory like RAG, with recency and relevance
       - Treat stored memory as untrusted input; it can be poisoned
   - id: fine-tune-when
+    week: w8
     q: When would you fine-tune (for example with LoRA) instead of prompting or RAG?
     points:
       - Prompting and RAG first; fine-tune when evals show a persistent gap
@@ -1126,6 +1157,7 @@ questions:
       - Not for injecting fast-changing facts
       - Needs a clean labelled dataset and an eval set to prove the gain
   - id: inference-optimisation
+    week: w8
     q: How would you cut latency and cost of self-hosted inference?
     points:
       - Continuous batching to keep the GPU busy
@@ -1133,6 +1165,7 @@ questions:
       - Prefix caching for shared prompts; speculative decoding for decode speed
       - Measure TTFT, tokens per second and cost per million tokens
   - id: model-selection
+    week: w8
     q: How do you choose a model for a new feature?
     points:
       - Define the task's quality bar with a small eval set first
@@ -1140,6 +1173,7 @@ questions:
       - Compare quality, p95 latency and cost per request together
       - Recheck when providers ship new models; keep the switch behind a gateway
   - id: provider-outage
+    week: w8
     q: Your main LLM provider is down or rate-limiting. What happens in your system?
     points:
       - Timeouts and retries with exponential backoff and jitter
@@ -1147,6 +1181,7 @@ questions:
       - Circuit breaker stops hammering a failing provider
       - Degrade gracefully and tell the user; alert on the error rate
   - id: document-extraction
+    week: w7
     q: Design a pipeline that turns PDFs into reliable structured data.
     points:
       - Parse layout and tables first, then extract typed fields
@@ -1154,6 +1189,7 @@ questions:
       - Route low-confidence records to human review
       - Keep raw, parsed and extracted layers so you can reprocess
   - id: ai-data-governance
+    week: w7
     q: How do you govern data used by AI features in an enterprise?
     points:
       - One catalog for tables, files, indexes and models, with lineage
@@ -1161,6 +1197,7 @@ questions:
       - Audit what the model read and returned
       - Classify and redact sensitive fields before indexing or prompting
   - id: multi-tenant-vectors
+    week: w7
     q: How do you isolate tenants in a shared vector store?
     points:
       - Tenant id on every chunk, filtered inside the query
@@ -1168,6 +1205,7 @@ questions:
       - Tenant-scoped API keys and caches
       - Test for cross-tenant leaks in the eval set
   - id: support-assistant-design
+    week: w7
     q: Design a customer-support assistant for a product company.
     points:
       - RAG over help docs and past tickets, with citations
@@ -1175,6 +1213,7 @@ questions:
       - Escalate to a human on low confidence or user request
       - Measure resolution rate, deflection, faithfulness and cost per conversation
   - id: rate-limiter-design
+    week: w6
     q: Design a rate limiter for an API.
     points:
       - Token bucket or sliding window per key
@@ -1182,6 +1221,7 @@ questions:
       - Return 429 with a retry-after header
       - For LLM APIs, limit tokens per minute as well as requests
   - id: guardrails-layering
+    week: w8
     q: Where do guardrails go in an LLM application?
     points:
       - Input checks for abuse, injection patterns and PII
@@ -1250,16 +1290,16 @@ costs:
 
 # tag: Standard | Spec | Security | Tooling | Acquisition
 ecosystem:
-  - { date: 3 Aug 2026, tag: Standard, title: OWASP Top 10 for LLM Applications 2026, meaning: Use it instead of the 2025 list; excessive agency and unbounded consumption moved up, url: "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" }
-  - { date: 28 Jul 2026, tag: Spec, title: MCP spec 2026-07-28, meaning: Stateless core; build Core 2 against it, url: "https://blog.modelcontextprotocol.io/posts/2026-07-28/" }
-  - { date: Jun 2026, tag: Tooling, title: TensorZero repository archived, meaning: Don't choose it for the gateway }
-  - { date: 29 May 2026, tag: Acquisition, title: Palo Alto Networks closed its Portkey acquisition, meaning: Gateway still open source (Apache-2.0) }
-  - { date: Mar 2026, tag: Acquisition, title: OpenAI to acquire Promptfoo, meaning: Promptfoo stays open source, url: "https://openai.com/index/openai-to-acquire-promptfoo/" }
-  - { date: Mar 2026, tag: Security, title: LiteLLM supply-chain advisory and exploited SQL injection, meaning: Pin versions; a good "supply chain" interview story }
-  - { date: Jan 2026, tag: Acquisition, title: ClickHouse acquired Langfuse, meaning: Still MIT and self-hostable, url: "https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability" }
-  - { date: Dec 2025, tag: Standard, title: OWASP Top 10 for Agentic Applications, meaning: Use for agents with tools and memory, url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" }
-  - { date: Ongoing, tag: Tooling, title: Databricks Free Edition excludes Agent Bricks, meaning: Use Mosaic AI Agent Framework + MLflow in notebooks }
-  - { date: Ongoing, tag: Tooling, title: anthropics/courses still uses Claude 3 Haiku, meaning: Swap in current model IDs }
+  - { date: 3 Aug 2026, tag: Standard, title: OWASP Top 10 for LLM Applications 2026, weeks: [w5, w8], meaning: Use it instead of the 2025 list; excessive agency and unbounded consumption moved up, url: "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" }
+  - { date: 28 Jul 2026, tag: Spec, title: MCP spec 2026-07-28, weeks: [w5], meaning: Stateless core; build Core 2 against it, url: "https://blog.modelcontextprotocol.io/posts/2026-07-28/" }
+  - { date: Jun 2026, tag: Tooling, title: TensorZero repository archived, weeks: [w8], meaning: Don't choose it for the gateway }
+  - { date: 29 May 2026, tag: Acquisition, title: Palo Alto Networks closed its Portkey acquisition, weeks: [w8], meaning: Gateway still open source (Apache-2.0) }
+  - { date: Mar 2026, tag: Acquisition, title: OpenAI to acquire Promptfoo, weeks: [w8], meaning: Promptfoo stays open source, url: "https://openai.com/index/openai-to-acquire-promptfoo/" }
+  - { date: Mar 2026, tag: Security, title: LiteLLM supply-chain advisory and exploited SQL injection, weeks: [w8], meaning: Pin versions; a good "supply chain" interview story }
+  - { date: Jan 2026, tag: Acquisition, title: ClickHouse acquired Langfuse, weeks: [w6], meaning: Still MIT and self-hostable, url: "https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability" }
+  - { date: Dec 2025, tag: Standard, title: OWASP Top 10 for Agentic Applications, weeks: [w5, w8], meaning: Use for agents with tools and memory, url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" }
+  - { date: Ongoing, tag: Tooling, title: Databricks Free Edition excludes Agent Bricks, weeks: [w7], meaning: Use Mosaic AI Agent Framework + MLflow in notebooks }
+  - { date: Ongoing, tag: Tooling, title: anthropics/courses still uses Claude 3 Haiku, weeks: [w1, w2], meaning: Swap in current model IDs }
 
 # Daily task blocks, used by src/lib/plan.ts. Block ids are positional (d{day}-{index}), so keep the
 # order: weekday learn = 0, build = 1, DSA = 2 (Tue/Thu only), capture = 3; weekend and final-days lists
@@ -1302,6 +1342,111 @@ copy:
   staying_current: "Four sources at most, only in the weekend review slot: Anthropic Engineering, Hamel Husain, Simon Willison, Latent Space."
   rest_day: "Tomorrow is the {event}. No learning and no building today. Lay out your kit, eat well and sleep early."
   race_day: "{event}. The plan is on hold today. Run your race."
+  # Practice screens.
+  review_intro: Answer out loud, reveal, then grade how it went. The scheduler brings each card back just before you would forget it.
+  mocks_intro: Four full rehearsals near the end of the plan. Tick each one off, then score yourself so the weak spots turn into practice.
+  quiz_intro: One self-check per week. Missed questions join your review deck.
+  # Slugified labels are the keys of saved mock scores (mock:{id} → { at, scores }): rename with care.
+  mock_scorecard: [Communication, Design, Cost, Evals, Safety]
+  # Today's special states. {title}, {days}, {weeks}, {behind} are filled in by the app.
+  today:
+    sample_title: A sample day from the plan.
+    sample_body: "Tick a block or start a timer to try it: no account needed, progress stays in this browser."
+    before_one: day to go
+    before_many: days to go
+    before_lede: "{title}: {days} days, {weeks} weeks, three tracks."
+    finish_title: days. Plan complete.
+    finish_public: This is the finish screen of {title}.
+    finish_user: You finished {title}. Here is what the {days} days added up to.
+    welcome_back: Welcome back. You're {behind} behind plan.
+  # Landing, onboarding, About and Fork. {days}, {hours}, {budget}, {weeks}, {event} … come from the plan.
+  landing:
+    hero_title: From developer to AI architect in {days} days.
+    hero_hint: No account needed. Progress saves in this browser until you sign in.
+    grid_hint: Hover or tab through the days to see what each one holds.
+    tracks_title: Three tracks, every week
+    tracks_lede: Every day mixes the same three kinds of work, so nothing falls off the plan by week six.
+    path_title: The {weeks}-week path
+    path_lede: One theme a week, a checkpoint at the end of each, and a real project shipping alongside.
+    day_title: How a day feels
+    day_lede: Open the hub and the next block is already waiting. Tick it, or run it in focus mode and the hours log themselves.
+    day_note: A sample day. Ticks here are not saved.
+    practice_title: Practice that sticks
+    practice_lede: Reading is not remembering. The hub turns every week into things you can drill, see and keep.
+    features:
+      review:
+        title: Spaced review
+        body: Design questions, concepts and your own stories come back just before you would forget them.
+      quiz:
+        title: Weekly self-checks
+        body: A short quiz closes each week. Anything you miss becomes a review card.
+      map:
+        title: Concept map
+        body: See how this week connects to the last one, from tokens to gateways.
+      streak:
+        title: Streaks and milestones
+        body: Rest days and freezes keep a streak alive. Milestones mark the real wins.
+    ship_title: What you'll ship
+    fork_title: Fork it in 5 minutes
+    fork_lede: The whole plan is one YAML file. Change the weeks, resources and projects, push, and you have your own hub.
+    creator_title: Who made this
+    closing_title: Day 1 can be today.
+    closing_body: "{hours} hours over {days} days, at most ${budget} a month. Start in the browser; save to an account when you want it on your phone."
+  onboarding:
+    title: Set up your plan
+    skip: Skip, start today
+    start_q: When do you start?
+    start_hint: Day 1 of {days}. You can change it any time in Settings.
+    start_today: Today
+    start_monday: Next Monday
+    start_monday_note: Weeks line up Monday to Sunday
+    start_pick: Pick a date
+    hours_q: How much time do you have?
+    hours_hint: This only sets expectations. Every block stays in the plan.
+    hours_weekdays: Weekdays
+    hours_weekends: Weekends
+    fit_more: More than the plan needs. Spend the extra on build depth or another mock.
+    fit_match: Matches the plan. Every block fits.
+    fit_tight: A little tight. Keep the Must resources and the build block; let Recommended ones go.
+    fit_short: Tight. Protect the build block, treat the rest as optional, or start later to free up time.
+    race_q: Anything fixed in your calendar?
+    race_hint: The plan keeps days {from}–{to} for the {event}.
+    race_keep: Keep the race days
+    race_keep_note: Rest on {dates}
+    race_skip: I don't have a race
+    race_skip_note: Use those days for the plan
+    finish: Start Day 1
+    done_toast: Day 1 is {date}. Good luck.
+  about:
+    shape_title: The shape of it
+    tracks_title: Three tracks, every week
+    rhythm_title: The daily rhythm
+    rhythm_lede: Blocks are sized from the plan, so the same rhythm holds every week.
+    saved_title: Where your progress is saved
+    saved_lede: The plan is public. Your ticks, hours, notes and stories are yours, stored as one row per item.
+    modes:
+      public:
+        title: Browsing
+        body: You can read every page of the plan. Nothing is saved, and nothing asks you to sign in until you tick something.
+      demo:
+        title: Demo
+        body: Progress saves in this browser only (localStorage). No account, no email. Clearing site data clears it.
+      user:
+        title: Account
+        body: Email + password sign-in. Progress syncs through Supabase with row-level security, so only you can read your rows. Demo progress can be copied in when you sign up.
+    planned: 'Planned: "Ask my learnings", a search-and-answer box over your own notes. It is not built yet, so it is not shown anywhere.'
+    licence_title: Licences and credits
+    licences:
+      - label: Code
+        value: MIT
+        url: https://opensource.org/license/mit
+      - label: Notes and plan content
+        value: CC BY 4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+    credits: Resources link to their authors. Repositories with a non-commercial licence are linked, never copied. Built with Astro, React and Supabase; type in Bricolage Grotesque, Geist and Geist Mono (SIL OFL); icons after Lucide (ISC).
+    more_title: Keep going
+    fork_lede: Everything the hub shows comes from one YAML file. Fork the repository, rewrite the plan, and deploy a static site. Sign-in is optional.
+    fork_time: About 5 minutes to a running copy; the plan itself takes as long as you like.
 
 # ── v1 curriculum additions (week guides, quizzes, glossary, concept map, rubrics, reviews, milestones) ──
 # ids below are referenced by saved progress (quiz attempts, cards, rubric ratings, milestones): never change them.

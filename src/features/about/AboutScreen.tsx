@@ -6,7 +6,6 @@ import { Link } from '../../app/router.tsx';
 import { supabase } from '../../lib/store.ts';
 import type { Track } from '../../lib/plan.ts';
 import { Badge, Button, Icon, PageHeader, TRACK_LABEL, buttonClass, type IconName } from '../../ui/index.ts';
-import { ABOUT as A } from './copy.ts';
 import { CreatorSection } from './Creator.tsx';
 
 const TRACKS: Track[] = ['learn', 'build', 'interview'];
@@ -19,22 +18,12 @@ const SECTIONS = [
   ['creator', 'Created by'],
 ] as const;
 
-/** Scroll to the URL's #fragment after the router has reset the scroll position. */
-export function useHashScroll() {
-  useEffect(() => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (!id) return;
-    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 60);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 export function AboutScreen() {
   const { data, mode, actions } = useHub();
+  const A = data.copy.about;
   const { meta, about } = data;
   const hours = meta.hours.learn + meta.hours.build + meta.hours.interview;
   const planUrl = `${meta.repo}/blob/main/${encodeURIComponent(meta.plan_doc)}`;
-  useHashScroll();
 
   return (
     <div className="ab">

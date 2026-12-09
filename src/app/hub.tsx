@@ -26,6 +26,9 @@ export type HubSettings = {
   celebrate: Celebrate;
   shortcuts: boolean; // single-key shortcuts (C, /, ?, G …); ⌘K always works
   onboarded: boolean;
+  /** Hours the learner has per weekday / weekend day (onboarding, Settings); null = not said. Sets expectations only. */
+  hoursWeekday: number | null;
+  hoursWeekend: number | null;
 };
 
 export type HubActions = {
@@ -35,6 +38,8 @@ export type HubActions = {
   remove: (kind: Kind, id: string) => void;
   /** Upsert many rows in one store call (used by the demo → account import). Reverted together on failure. */
   setMany: (rows: [Kind, string, unknown][]) => void;
+  /** Delete many rows in one store call (Undo of a bulk write). Reverted together on failure. */
+  removeMany: (rows: [Kind, string][]) => void;
   /** Toggle a done-able item (task, resource, checkpoint, deliverable, mock): writes { at } or removes. */
   toggle: (kind: Kind, id: string, on?: boolean) => void;
   /** Replace the note for a plan day (string value; empty removes). Never reverted. */
@@ -258,12 +263,15 @@ export function HubProvider({ data, builtAt, children }: { data: Roadmap; builtA
   const savedStart = setting('start_date');
   const celebrate = setting('celebrate');
   const settings: HubSettings = {
-    startDate: typeof savedStart === 'string' && ISO.test(savedStart) ? savedStart : data.meta.start_date,
+    startDate: typeof savedStart === 'string' && ISO.test(savedStart) ? savedStart
+      : mode !== 'public' && !hasProgress(items) ? toIso(now) : data.meta.start_date,
     skipRace: setting('skip_race') === true,
     displayName: typeof setting('display_name') === 'string' ? (setting('display_name') as string) : '',
     celebrate: celebrate === 'quiet' || celebrate === 'off' ? celebrate : 'on',
     shortcuts: setting('shortcuts') !== false,
     onboarded: !!setting('onboarded'),
+    hoursWeekday: typeof setting('hours_weekday') === 'number' ? (setting('hours_weekday') as number) : null,
+    hoursWeekend: typeof setting('hours_weekend') === 'number' ? (setting('hours_weekend') as number) : null,
   };
   const plan = useMemo(() => createPlan(data, settings), [data, settings.startDate, settings.skipRace]);
   const dayIndex = plan.dayIndex(now);
@@ -271,7 +279,15 @@ export function HubProvider({ data, builtAt, children }: { data: Roadmap; builtA
   const status = plan.status(now);
 
   // ── writes ────────────────────────────────────────────────────────────────────────────────────
+  // A fresh workspace without a saved start date runs from today. Pin that date with the first real
+  // progress row, so it does not fall back to meta.start_date once progress exists (see hasProgress).
+  const pinStart = (kind: Kind) => {
+    if (modeRef.current === 'public' || kind === 'setting') return;
+    const it = itemsRef.current;
+    if (it[itemKey('setting', 'start_date')] === undefined && !hasProgress(it)) write('setting', 'start_date', toIso(new Date()));
+  };
   const write = (kind: Kind, id: string, value: unknown, revert = true) => {
+    if (value !== undefined) pinStart(kind);
     const k = itemKey(kind, id);
     const prev = itemsRef.current[k];
     apply(k, value);
@@ -300,6 +316,7 @@ export function HubProvider({ data, builtAt, children }: { data: Roadmap; builtA
     set: gated((kind: Kind, id: string, value: unknown, opts?: { revert?: boolean }) => write(kind, id, value, opts?.revert ?? true)),
     remove: gated((kind: Kind, id: string) => write(kind, id, undefined)),
     setMany: gated((rows: [Kind, string, unknown][]) => {
+      if (!rows.some(([k, id]) => k === 'setting' && id === 'start_date')) { const first = rows.find(([k]) => k !== 'setting'); if (first) pinStart(first[0]); }
       const before = itemsRef.current;
       const next = { ...before };
       for (const [k, id, v] of rows) next[itemKey(k, id)] = v;
@@ -307,6 +324,17 @@ export function HubProvider({ data, builtAt, children }: { data: Roadmap; builtA
       store.current?.setMany(rows).catch((err) => {
         console.error(err);
         toast("Couldn't copy your demo progress. Try again from Settings.", { tone: 'error' });
+        setItems(before);
+      });
+    }),
+    removeMany: gated((rows: [Kind, string][]) => {
+      const before = itemsRef.current;
+      const next = { ...before };
+      for (const [k, id] of rows) delete next[itemKey(k, id)];
+      setItems(next);
+      store.current?.removeMany(rows).catch((err) => {
+        console.error(err);
+        toast("Couldn't save your last change. Check your connection and try again.", { tone: 'error' });
         setItems(before);
       });
     }),
@@ -390,6 +418,12 @@ export function HubProvider({ data, builtAt, children }: { data: Roadmap; builtA
 
   return <Ctx.Provider value={hub}>{children}</Ctx.Provider>;
 }
+
+/**
+ * Does this item map hold real progress (anything but settings and milestones)? Workspaces with progress
+ * but no saved start date predate per-user start dates and keep meta.start_date; fresh ones start today.
+ */
+export const hasProgress = (items: Items) => Object.keys(items).some((k) => !k.startsWith('setting:') && !k.startsWith('milestone:'));
 
 /** Demo → account import: rows in this browser that the account does not have. */
 export function importableRows(account: Items): [Kind, string, unknown][] {

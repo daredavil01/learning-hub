@@ -21,9 +21,9 @@ export function BeforeStart({ m }: { m: TodayModel }) {
         <p className="eyebrow">Plan starts {plan.fmtFull(1)}</p>
         <h1 className="today-hero-h1">
           <span className="today-num">{n}</span>
-          <span className="today-hero-word">{n === 1 ? 'day to go' : 'days to go'}</span>
+          <span className="today-hero-word">{n === 1 ? data.copy.today.before_one : data.copy.today.before_many}</span>
         </h1>
-        <p className="lede">{data.meta.title}: {plan.days} days, {plan.phases.filter((p) => p.number).length} weeks, three tracks.</p>
+        <p className="lede">{fill(data.copy.today.before_lede, { title: data.meta.title, days: String(plan.days), weeks: String(plan.phases.filter((p) => p.number).length) })}</p>
         <div className="row">
           <Link className="btn btn-signal btn-lg" to={{ name: 'today', day: 1 }}><Icon name="eye" size={18} />Preview day 1</Link>
           <Button onClick={() => actions.setSetting('start_date', toIso(now))}>Start today instead</Button>
@@ -117,8 +117,8 @@ export function Finish({ m }: { m: TodayModel }) {
       <header className="today-hero today-finish bg-grid">
         <div className="today-finish-text">
           <p className="eyebrow">{plan.fmtFull(1)} – {plan.fmtFull(plan.days)}</p>
-          <h1 className="today-hero-h1"><span className="today-num">{plan.days}</span><span className="today-hero-word">days. Plan complete.</span></h1>
-          <p className="lede">{mode === 'public' ? `This is the finish screen of ${data.meta.title}.` : `You finished ${data.meta.title}. Here is what the ${plan.days} days added up to.`}</p>
+          <h1 className="today-hero-h1"><span className="today-num">{plan.days}</span><span className="today-hero-word">{data.copy.today.finish_title}</span></h1>
+          <p className="lede">{fill(mode === 'public' ? data.copy.today.finish_public : data.copy.today.finish_user, { title: data.meta.title, days: String(plan.days) })}</p>
           <div className="row">
             <Link className="btn btn-signal btn-lg" to={{ name: 'progress' }}><Icon name="share" size={18} />Share card</Link>
             <Button size="lg" icon="rotate" onClick={() => hub.actions.requireWorkspace(() => setNewRun(true))}>Start a new run</Button>

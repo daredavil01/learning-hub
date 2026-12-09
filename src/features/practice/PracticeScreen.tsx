@@ -33,6 +33,7 @@ export function PracticeScreen() {
           <h2 className="h3" id="pr-ov-quizzes">Weekly self-checks</h2>
           <span className="subtle">Best score · {Math.round(PASS * 100)}% passes</span>
         </div>
+        <p className="muted">{hub.data.copy.quiz_intro}</p>
         <QuizWeekStrip weeks={quizWeeks} />
       </section>
       <section className="pr-loops card bg-grid" aria-labelledby="pr-ov-loops">

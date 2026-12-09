@@ -21,13 +21,13 @@ export const SHARE_PALETTE = {
   light: {
     bg: '#f3f4f8', surface: '#ffffff', grid: '#e2e5ee', border: '#d9dce7', text: '#0c1230', muted: '#454d6d', subtle: '#5f6787',
     brand: '#2f45e0', volt: '#c8f43a', onVolt: '#0c1230', sunken: '#e8eaf1',
-    learn: '#0a7590', build: '#a94d00', interview: '#b3226a',
+    learn: '#00759a', build: '#a94d00', interview: '#b3226a',
     heat: ['#e8eaf1', '#c7cefb', '#8e9cf5', '#4c60e6', '#2232c0'],
   },
   dark: {
     bg: '#0a0d18', surface: '#11162a', grid: '#161c33', border: '#252c48', text: '#e9ecf7', muted: '#aab1cc', subtle: '#8a92b1',
     brand: '#8796ff', volt: '#d2ff4d', onVolt: '#0c1230', sunken: '#070a14',
-    learn: '#52cbe8', build: '#ffa850', interview: '#ff7ab6',
+    learn: '#22add0', build: '#dd8420', interview: '#eb69a2',
     heat: ['#161c33', '#26306c', '#3b4db2', '#6577f0', '#aab4ff'],
   },
 } as const;

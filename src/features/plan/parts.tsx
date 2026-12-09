@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import { useHub } from '../../app/hub.tsx';
 import { Link, SubNav } from '../../app/router.tsx';
 import type { Track } from '../../lib/plan.ts';
+import { stamp } from '../../lib/store.ts';
 import type { Checkpoint, Resource, Week } from '../../lib/roadmap.ts';
 import { Badge, Checkbox, Icon, TRACK_LABEL } from '../../ui/index.ts';
-import { dayStatus, flagLabel, flagState, hours, PRIORITY_LABEL, READING_SETTING, readingSet, resourceType, TRACKS, weekName, type FlagState } from './model.ts';
+import { dayStatus, flagLabel, flagState, hours, PRIORITY_LABEL, readingSet, resourceType, TRACKS, weekName, type FlagState } from './model.ts';
 
 export function PlanNav() {
   return (
@@ -129,17 +130,13 @@ export function ResourceItem({ r, showWeek, showWhy = true, actions }: { r: Reso
   );
 }
 
-/** Toggle "reading" (stored as a list in setting:library_reading; see requests/plan.md). */
+/** Toggle "reading": `resource:{id}` → `{ at, reading: true }`; ticking done replaces it with `{ at }`. */
 export function useReading() {
   const hub = useHub();
   const set = readingSet(hub);
   return {
     has: (id: string) => set.has(id),
-    toggle: (id: string) => {
-      const next = new Set(set);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      hub.actions.setSetting(READING_SETTING, next.size ? [...next] : undefined);
-    },
+    toggle: (id: string) => (set.has(id) ? hub.actions.remove('resource', id) : hub.actions.set('resource', id, stamp({ reading: true }))),
   };
 }
 

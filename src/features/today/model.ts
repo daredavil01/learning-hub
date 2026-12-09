@@ -1,4 +1,4 @@
-// Derived state for Today: pace and catch-up inputs, streak, checkpoints, review queue size, hours per day.
+// Derived state for Today: pace and catch-up inputs, streak, checkpoints, hours per day.
 // Everything is computed from hub state (no writes here), memoised on the item map.
 import { useMemo } from 'react';
 import type { Hub } from '../../app/hub.tsx';
@@ -52,14 +52,6 @@ export function useTodayModel(hub: Hub) {
     const p = pace(input);
     const weekdayMin = data.blocks.weekday.learn_min + data.blocks.weekday.build_min;
 
-    // Review queue: stored cards due today or earlier (new cards are counted by Practice).
-    let due = 0;
-    for (const [k, v] of Object.entries(items)) {
-      if (!k.startsWith('card:')) continue;
-      const d = (v as { due?: string } | null)?.due;
-      if (typeof d === 'string' && d <= todayKey) due++;
-    }
-
     const hours: HoursEntry[] = [];
     for (const [k, v] of Object.entries(items)) {
       if (!k.startsWith('hours:')) continue;
@@ -82,7 +74,6 @@ export function useTodayModel(hub: Hub) {
       recommended: recommend({ ...input, shift }),
       streak: st,
       todayKey,
-      due,
       hours,
       iso,
     };

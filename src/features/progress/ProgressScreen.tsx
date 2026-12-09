@@ -23,10 +23,12 @@ export function ProgressScreen() {
   const { data, plan } = hub;
   const week = m.retroDue;
   const reviewWeek = week ?? (m.phase.number ? m.phase : m.prevPhase?.number ? m.prevPhase : undefined);
+  // "Start a new run" (Today's finish screen) writes plan:shift.* rows with run: true.
+  const runs = sample ? 0 : Object.entries(items).filter(([k, v]) => k.startsWith('plan:shift.') && (v as { run?: boolean } | null)?.run).length;
 
   return (
     <div className="stack-lg prog">
-      <PageHeader eyebrow={sample ? 'Reflect · Sample' : 'Reflect'} title="Progress" lede={m.sentence}
+      <PageHeader eyebrow={sample ? 'Reflect · Sample' : runs ? `Reflect · Run ${runs + 1}` : 'Reflect'} title="Progress" lede={m.sentence}
         actions={<>
           <Button icon="share" onClick={() => setShare(true)}>Share your progress</Button>
           {!sample && reviewWeek && !week && (
