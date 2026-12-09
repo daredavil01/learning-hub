@@ -1,7 +1,7 @@
 // Contrast check for tokens.css: parses light-dark(light, dark) pairs and checks WCAG 2.x ratios.
-// Usage: node check-contrast.mjs [path/to/tokens.css]
+// Usage: node docs/redesign/assets/check-contrast.mjs [path/to/tokens.css]  (default: src/styles/tokens.css)
 import { readFileSync } from 'node:fs';
-const css = readFileSync(process.argv[2] ?? new URL('./tokens.css', import.meta.url), 'utf8');
+const css = readFileSync(process.argv[2] ?? new URL('../../../src/styles/tokens.css', import.meta.url), 'utf8');
 const tok = { light: {}, dark: {} };
 for (const m of css.matchAll(/--(c-[\w-]+):\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/gi)) {
   tok.light[m[1]] = m[2]; tok.dark[m[1]] = m[3];
@@ -23,7 +23,7 @@ const pairs = [
   ['c-on-brand', 'c-brand', T, 'primary button'], ['c-on-brand', 'c-brand-strong', T, 'primary hover'],
   ['c-on-volt', 'c-volt', T, 'signal button'], ['c-volt-text', 'c-surface', T], ['c-volt-text', 'c-bg', T],
   ...['learn', 'build', 'interview'].flatMap((t) => [
-    [`c-${t}`, 'c-surface', T, 'track text'], [`c-${t}`, 'c-bg', T], [`c-${t}`, `c-${t}-soft`, T, 'chip'],
+    [`c-${t}`, 'c-surface', T, 'track text'], [`c-${t}`, 'c-bg', T], [`c-${t}`, 'c-sunken', T, 'code / well text'], [`c-${t}`, `c-${t}-soft`, T, 'chip'],
     ['c-on-track', `c-${t}`, T, 'checked / pressed chip'],
   ]),
   ...['success', 'warn', 'danger'].flatMap((s) => [

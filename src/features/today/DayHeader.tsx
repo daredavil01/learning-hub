@@ -93,7 +93,8 @@ export function WeekStrip({ day }: { day: number }) {
           return (
             <li key={d}>
               <Link to={{ name: 'today', day: d }} className={`today-wd is-${state} ${d === day ? 'is-current' : ''} ${d === today && status === 'during' && mode !== 'public' ? 'is-today' : ''}`}
-                aria-current={d === day ? 'page' : undefined} aria-label={`Day ${d}, ${plan.fmtLong(d)}, ${word}`}>
+                aria-current={d === day ? 'page' : undefined}>
+                <span className="visually-hidden">Day {d}, {plan.fmtLong(d)}, {word}</span>
                 <span className="today-wd-dow" aria-hidden="true">{L[plan.dowOf(d)]}</span>
                 <span className="today-wd-n num" aria-hidden="true">{d}</span>
                 <span className="today-wd-bar" aria-hidden="true" style={{ '--v': tasks.length ? n / tasks.length : 0 } as React.CSSProperties} />

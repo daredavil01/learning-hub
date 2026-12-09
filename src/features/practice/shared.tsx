@@ -35,6 +35,11 @@ export const weekLabel = (data: Hub['data'], id?: string) => {
   const w = id ? data.weeks.find((x) => x.id === id) : undefined;
   return w ? (w.number ? `Week ${w.number}` : w.title) : '';
 };
+/** "Week 3: RAG core", or just the title for unnumbered weeks ("Final days"). */
+export const weekTitle = (data: Hub['data'], id?: string) => {
+  const w = id ? data.weeks.find((x) => x.id === id) : undefined;
+  return w ? (w.number ? `Week ${w.number}: ${w.title}` : w.title) : '';
+};
 export const weekShort = (data: Hub['data'], id?: string) => {
   const w = id ? data.weeks.find((x) => x.id === id) : undefined;
   return w ? w.short : '';

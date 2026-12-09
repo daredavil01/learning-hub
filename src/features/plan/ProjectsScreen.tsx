@@ -42,11 +42,11 @@ export function ProjectsScreen() {
               <p className="plan-proj-proves"><span className="eyebrow">Proves</span>{p.proves}</p>
               <dl className="plan-proj-bars">
                 <div><dt>Build steps</dt><dd className="num">{personal ? `${pr.steps.done}/${pr.steps.total}` : pr.steps.total}</dd>
-                  {personal && <ProgressBar value={pct(pr.steps)} label={`Core ${p.number} build steps`} track="build" size="sm" />}</div>
+                  {personal && <dd className="plan-stat-bar"><ProgressBar value={pct(pr.steps)} label={`Core ${p.number} build steps`} track="build" size="sm" /></dd>}</div>
                 <div><dt>Deliverables</dt><dd className="num">{personal ? `${pr.deliverables.done}/${pr.deliverables.total}` : pr.deliverables.total}</dd>
-                  {personal && <ProgressBar value={pct(pr.deliverables)} label={`Core ${p.number} deliverables`} track="build" size="sm" />}</div>
+                  {personal && <dd className="plan-stat-bar"><ProgressBar value={pct(pr.deliverables)} label={`Core ${p.number} deliverables`} track="build" size="sm" /></dd>}</div>
                 {pr.rubric && <div><dt>Rubric</dt><dd className="num">{personal ? `${pr.rated.length}/${pr.rubric.criteria.length} rated` : `${pr.rubric.criteria.length} criteria`}</dd>
-                  {personal && <ProgressBar value={pr.rated.length / pr.rubric.criteria.length} label={`Core ${p.number} rubric criteria rated`} size="sm" />}</div>}
+                  {personal && <dd className="plan-stat-bar"><ProgressBar value={pr.rated.length / pr.rubric.criteria.length} label={`Core ${p.number} rubric criteria rated`} size="sm" /></dd>}</div>}
               </dl>
               <span className="plan-proj-go" aria-hidden="true">Open project<Icon name="arrow-right" size={14} /></span>
             </li>

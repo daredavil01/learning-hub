@@ -52,8 +52,8 @@ export function BudgetScreen() {
 
   return (
     <div className="stack-lg prog">
-      <PageHeader eyebrow="Progress" title="Budget" lede={data.copy.budget_intro} />
       <ProgressNav />
+      <PageHeader eyebrow="Progress" title="Budget" lede={data.copy.budget_intro} />
       <div className="prog-budget">
         <div className="stack-lg">
           <Card as="section" aria-labelledby="prog-month-h" className="stack">

@@ -100,6 +100,7 @@ a.plan-res-title svg { margin-left: 3px; color: var(--c-text-subtle); vertical-a
 .plan-stats dd { margin: 0; font-size: 1.75rem; font-weight: var(--weight-semibold); letter-spacing: -0.03em; line-height: 1.1; }
 .plan-stats dd .subtle { font-size: var(--text-lg); letter-spacing: 0; }
 .plan-stats-wide { grid-column: 1 / -1; }
+.plan-stats dd.plan-stat-bar, .plan-proj-bars dd.plan-stat-bar { font: inherit; letter-spacing: 0; }
 .plan-stats-wide dd { font-size: inherit; font-weight: inherit; letter-spacing: 0; }
 @media (max-width: 900px) {
   .plan-overview-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }

@@ -69,8 +69,8 @@ export function PlanScreen() {
           <dl className="plan-stats">
             {personal ? (
               <>
-                <div><dt>Blocks done</dt><dd className="num">{all.done}<span className="subtle">/{all.total}</span></dd><ProgressBar value={pct(all)} label="All blocks" size="sm" /></div>
-                <div><dt>Checkpoints</dt><dd className="num">{cpDone}<span className="subtle">/{data.checkpoints.length}</span></dd><ProgressBar value={cpDone / data.checkpoints.length} label="Checkpoints done" size="sm" track="build" /></div>
+                <div><dt>Blocks done</dt><dd className="num">{all.done}<span className="subtle">/{all.total}</span></dd><dd className="plan-stat-bar"><ProgressBar value={pct(all)} label="All blocks" size="sm" /></dd></div>
+                <div><dt>Checkpoints</dt><dd className="num">{cpDone}<span className="subtle">/{data.checkpoints.length}</span></dd><dd className="plan-stat-bar"><ProgressBar value={cpDone / data.checkpoints.length} label="Checkpoints done" size="sm" track="build" /></dd></div>
                 <div><dt>{hub.status === 'during' ? 'Today' : hub.status === 'before' ? 'Starts in' : 'Finished'}</dt>
                   <dd className="num">{hub.status === 'during' ? `Day ${hub.today}` : hub.status === 'before' ? `${plan.startsIn(hub.now)} d` : `Day ${last}`}</dd></div>
               </>

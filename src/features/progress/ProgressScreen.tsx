@@ -28,6 +28,7 @@ export function ProgressScreen() {
 
   return (
     <div className="stack-lg prog">
+      <ProgressNav />
       <PageHeader eyebrow={sample ? 'Reflect · Sample' : runs ? `Reflect · Run ${runs + 1}` : 'Reflect'} title="Progress" lede={m.sentence}
         actions={<>
           <Button icon="share" onClick={() => setShare(true)}>Share your progress</Button>
@@ -35,7 +36,6 @@ export function ProgressScreen() {
             <Link to={{ name: 'retro', week: reviewWeek.id }} className={buttonClass('ghost')}><Icon name="rotate" />Weekly review</Link>
           )}
         </>} />
-      <ProgressNav />
 
       {sample && (
         <Card variant="sunken" className="prog-sample" aria-label="About this sample">

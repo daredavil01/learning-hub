@@ -10,7 +10,7 @@ import { fromRoadmap, PASS, quizStatus, scoreAttempt, scoreItem, type Answer, ty
 import { review } from '../../lib/srs.ts';
 import { Button, buttonClass, Checkbox, EmptyState, Icon, Kbd, PageHeader, Ring } from '../../ui/index.ts';
 import { isCardState } from './deck.ts';
-import { learnerDay, LiveRegion, PracticeNav, useScopedKeys, weekLabel } from './shared.tsx';
+import { learnerDay, LiveRegion, PracticeNav, useScopedKeys, weekLabel, weekTitle } from './shared.tsx';
 
 type Run = { mode: Attempt['mode']; ids: string[]; idx: number; answers: Record<string, Answer>; checked: boolean; revealed: boolean };
 const SELF: { v: SelfGrade; label: string; key: string }[] = [{ v: 0, label: 'Missed', key: '1' }, { v: 0.5, label: 'Partly', key: '2' }, { v: 1, label: 'Got it', key: '3' }];
@@ -48,9 +48,9 @@ export function QuizScreen({ week }: { week: string }) {
 
   return (
     <div className="stack-lg pr-page">
-      <PageHeader eyebrow={`Practice · Self-check · ${w.short}`} title={`${weekLabel(hub.data, week)}: ${w.title}`}
-        lede={run ? undefined : `${items.length} questions, about ${Math.max(3, Math.round(items.length * 0.6))} minutes. ${Math.round(PASS * 100)}% passes. Missed questions join your review deck.`} />
       <PracticeNav />
+      <PageHeader eyebrow={`Practice · Self-check · ${w.short}`} title={weekTitle(hub.data, week)}
+        lede={run ? undefined : `${items.length} questions, about ${Math.max(3, Math.round(items.length * 0.6))} minutes. ${Math.round(PASS * 100)}% passes. Missed questions join your review deck.`} />
       {run ? (
         <QuizRun run={run} setRun={setRun} byId={byId}
           onDone={(r) => { setRun(null); setResult(r); }} onQuit={() => setRun(null)} />

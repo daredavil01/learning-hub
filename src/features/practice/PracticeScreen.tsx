@@ -5,7 +5,7 @@ import { reviewStreak, starOf } from './deck.ts';
 import { Badge, Card, Icon, PageHeader, ProgressBar, Ring } from '../../ui/index.ts';
 import { dsaTotals } from './DsaScreen.tsx';
 import { QuizWeekStrip, useQuizData } from './QuizScreen.tsx';
-import { fmtKey, PracticeNav, useDeck, weekLabel } from './shared.tsx';
+import { fmtKey, PracticeNav, useDeck, weekLabel, weekTitle } from './shared.tsx';
 import { dayKey } from '../../lib/activity.ts';
 import { PASS } from '../../lib/quiz.ts';
 
@@ -17,8 +17,8 @@ export function PracticeScreen() {
 
   return (
     <div className="stack-lg pr-page">
-      <PageHeader eyebrow="Drill" title="Practice" lede={hub.data.copy.interview_intro} />
       <PracticeNav />
+      <PageHeader eyebrow="Drill" title="Practice" lede={hub.data.copy.interview_intro} />
       <div className="pr-ov-top">
         <ReviewHero />
         <QuizCard week={thisQuiz} isCurrent={thisQuiz === current?.id} />
@@ -102,7 +102,7 @@ function QuizCard({ week, isCurrent }: { week: string; isCurrent: boolean }) {
       <p className="eyebrow">{isCurrent ? 'This week’s self-check' : 'First self-check'}</p>
       <div className="pr-qcard-ov-body">
         <div className="stack-sm">
-          <h2 className="h3" id="pr-ov-quiz">{weekLabel(hub.data, week)}: {w?.title}</h2>
+          <h2 className="h3" id="pr-ov-quiz">{weekTitle(hub.data, week)}</h2>
           <p className="muted">{items.length} questions · {status.passed ? 'passed' : attempts.length ? `best ${Math.round(status.best * 100)}%` : 'not tried yet'}</p>
         </div>
         <Ring value={status.best} size={64} label={attempts.length ? `Best ${Math.round(status.best * 100)} percent` : 'Not tried'} track="learn">{attempts.length ? `${Math.round(status.best * 100)}` : '–'}</Ring>

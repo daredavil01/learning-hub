@@ -19,8 +19,8 @@ export function LogScreen() {
   const tab = search.get('view') === 'hours' ? 'hours' : 'timeline';
   return (
     <div className="stack-lg prog">
-      <PageHeader eyebrow="Progress" title="Log" lede={data.copy.log_intro} />
       <ProgressNav />
+      <PageHeader eyebrow="Progress" title="Log" lede={data.copy.log_intro} />
       {mode === 'public' ? <PublicLog /> : (
         <Tabs label="Log view" value={tab} onChange={(v) => setSearch({ view: v === 'hours' ? 'hours' : null })}
           tabs={[{ id: 'timeline', label: 'Timeline' }, { id: 'hours', label: 'Hours entries', count: hoursEntries(hub.items).length }]}>

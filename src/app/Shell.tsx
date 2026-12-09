@@ -56,10 +56,10 @@ export function Shell() {
             </nav>
           )}
           <div className="hdr-tools">
-            <button type="button" className="search-btn" onClick={() => actions.open('palette')} aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">
+            <button type="button" className="search-btn" onClick={() => actions.open('palette')} aria-keyshortcuts="Meta+K Control+K">
               <Icon name="search" size={16} />
-              <span className="search-btn-text">Search</span>
-              <span className="search-btn-keys hide-md"><Keys keys={[mod(), 'K']} /></span>
+              <span className="search-btn-text">Search<span className="visually-hidden"> and commands</span></span>
+              <span className="search-btn-keys hide-md" aria-hidden="true"><Keys keys={[mod(), 'K']} /></span>
             </button>
             {workspace ? (
               <>

@@ -115,7 +115,7 @@ export function HoursCard({ m, day }: { m: TodayModel; day: number }) {
           <div key={k} className="today-hours-track" data-track={k}>
             <span className="today-hours-name"><span className="today-cell" aria-hidden="true" />{TRACK_LABEL[k]}</span>
             {([[0.25, '+15m'], [0.5, '+30m'], [1, '+1h']] as const).map(([h, l]) => (
-              <button key={l} type="button" className="today-plus num" onClick={() => add(k, h)} aria-label={`Log ${fmtHours(h)} to ${TRACK_LABEL[k]}`}>{l}</button>
+              <button key={l} type="button" className="today-plus num" onClick={() => add(k, h)}>{l}<span className="visually-hidden"> ({fmtHours(h)}) to {TRACK_LABEL[k]}</span></button>
             ))}
           </div>
         ))}

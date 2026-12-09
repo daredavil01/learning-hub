@@ -23,9 +23,9 @@ export function DsaScreen() {
 
   return (
     <div className="stack-lg pr-page">
+      <PracticeNav />
       <PageHeader eyebrow="Practice · Coding rounds" title="DSA" lede={hub.data.copy.dsa_note}
         actions={<p className="pr-dsa-total"><span className="num pr-dsa-big">{done}</span><span className="num subtle"> / {target}</span><span className="subtle"> problems</span></p>} />
-      <PracticeNav />
       <ProgressBar value={done / target} label={`${done} of ${target} problems solved`} size="lg" track="interview" />
       {week?.dsa && <p className="muted">This week ({week.short}): <strong>{week.dsa}</strong>.</p>}
       <ul className="pr-dsa list-plain">

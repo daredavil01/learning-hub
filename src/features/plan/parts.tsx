@@ -54,12 +54,13 @@ export function DaysRow({ week, size = 'md' }: { week: Week; size?: 'sm' | 'md' 
         const state = s === 'done' ? 'all done' : s === 'partial' ? `${k} of ${n} done` : s === 'today' ? 'today' : DAY_TEXT[s] ?? `${n} blocks`;
         return (
           <li key={d}>
-            <Link to={{ name: 'today', day: d }} className="plan-day" data-status={s} aria-label={`Day ${d}, ${plan.fmtLong(d)}: ${state}`}
+            <Link to={{ name: 'today', day: d }} className="plan-day" data-status={s}
               aria-current={s === 'today' ? 'date' : undefined}>
-              <span className="plan-day-dow">{plan.fmtLong(d).split(',')[0]}</span>
-              <span className="plan-day-n num">{d}</span>
+              <span className="visually-hidden">Day {d}, {plan.fmtLong(d)}: {state}</span>
+              <span className="plan-day-dow" aria-hidden="true">{plan.fmtLong(d).split(',')[0]}</span>
+              <span className="plan-day-n num" aria-hidden="true">{d}</span>
               {size === 'md' && (
-                <span className="plan-day-meta">
+                <span className="plan-day-meta" aria-hidden="true">
                   {s === 'today' ? 'Today' : DAY_TEXT[s] ?? (s === 'done' || s === 'partial' ? `${k}/${n}` : plan.fmtD(d))}
                 </span>
               )}

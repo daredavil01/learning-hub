@@ -97,9 +97,9 @@ export function RetroScreen({ week }: { week: string }) {
 
   return (
     <div className="stack-lg prog">
+      <ProgressNav />
       <PageHeader eyebrow={`Progress · Weekly review`} title={`Week ${w.number} review`} lede={`${w.title} · days ${ph.start}–${ph.end}, ${plan.fmtD(ph.start)} to ${plan.fmtD(ph.end)}`}
         actions={saved ? <Badge tone="success">Saved {fmtDate(saved.at)}</Badge> : undefined} />
-      <ProgressNav />
 
       {done ? (
         <Card className="prog-retro-done stack">

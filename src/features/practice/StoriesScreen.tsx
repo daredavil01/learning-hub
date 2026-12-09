@@ -30,6 +30,7 @@ export function StoriesScreen() {
 
   return (
     <div className="stack-lg pr-page">
+      <PracticeNav />
       <PageHeader eyebrow="Practice · Behavioural" title="STAR stories" lede={hub.data.copy.stars_intro}
         actions={
           <div className="pr-stories-meter">
@@ -40,7 +41,6 @@ export function StoriesScreen() {
             </div>
           </div>
         } />
-      <PracticeNav />
       {written > 0 && (
         <p className="row pr-stories-drill">
           <Link to="/practice/review?deck=s&start=1" className="btn btn-primary"><Icon name="layers" size={16} />Drill my stories</Link>
@@ -95,7 +95,7 @@ function StoryTile({ slot, n, own, editing, onEdit, onClose }: { slot: Star; n: 
           {PARTS.map((p, i) => <span key={p.k} className={`pr-fill-cell ${fill[i] && !isSample ? 'is-on' : ''}`} aria-hidden="true">{p.k.toUpperCase()}</span>)}
         </span>
         <button ref={editBtn} type="button" className={buttonClass(own ? 'ghost' : 'secondary', 'sm')} onClick={onEdit}
-          aria-label={`${own ? 'Edit' : 'Write'} story ${n}: ${slot.prompt}`}><Icon name={own ? 'pencil' : 'plus'} size={16} />{own ? 'Edit' : isSample ? 'Write yours' : 'Write story'}</button>
+          ><Icon name={own ? 'pencil' : 'plus'} size={16} />{own ? 'Edit' : isSample ? 'Write yours' : 'Write story'}<span className="visually-hidden">: story {n}, {slot.prompt}</span></button>
       </div>
     </li>
   );

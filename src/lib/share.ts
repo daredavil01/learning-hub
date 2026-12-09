@@ -21,7 +21,7 @@ export const SHARE_PALETTE = {
   light: {
     bg: '#f3f4f8', surface: '#ffffff', grid: '#e2e5ee', border: '#d9dce7', text: '#0c1230', muted: '#454d6d', subtle: '#5f6787',
     brand: '#2f45e0', volt: '#c8f43a', onVolt: '#0c1230', sunken: '#e8eaf1',
-    learn: '#00759a', build: '#a94d00', interview: '#b3226a',
+    learn: '#007094', build: '#a94d00', interview: '#b3226a',
     heat: ['#e8eaf1', '#c7cefb', '#8e9cf5', '#4c60e6', '#2232c0'],
   },
   dark: {

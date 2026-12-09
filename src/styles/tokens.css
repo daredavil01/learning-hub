@@ -48,7 +48,7 @@
   --c-volt-text:     light-dark(#4a6500, #d2ff4d);
 
   /* ── Tracks ───────────────────────────────────────────────────────────── */
-  --c-learn:         light-dark(#00759a, #22add0);   /* cyan: absorb */
+  --c-learn:         light-dark(#007094, #22add0);   /* cyan: absorb */
   --c-learn-soft:    light-dark(#ddf2f7, #0d2a35);
   --c-build:         light-dark(#a94d00, #dd8420);   /* amber: construct */
   --c-build-soft:    light-dark(#fcebd8, #33220f);

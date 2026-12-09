@@ -130,9 +130,9 @@ function ConceptMap() {
     <section className="plan-map-section" aria-labelledby="map-h">
       <div className="row-between">
         <h2 id="map-h" className="h4">Concept map</h2>
-        <div className="row plan-map-legend" aria-hidden="true">
-          {(['learn', 'build', 'interview'] as const).map((t) => <span key={t} data-track={t}><span className="plan-dot" />{TRACK_LABEL[t]}</span>)}
-          <span><svg width="26" height="8"><path d="M1 4h20" stroke="currentColor" strokeWidth="1.5" /><path d="M20 1l4 3-4 3" fill="currentColor" /></svg>leads to</span>
+        <div className="row plan-map-legend">
+          {(['learn', 'build', 'interview'] as const).map((t) => <span key={t} data-track={t} aria-hidden="true"><span className="plan-dot" />{TRACK_LABEL[t]}</span>)}
+          <span aria-hidden="true"><svg width="26" height="8"><path d="M1 4h20" stroke="currentColor" strokeWidth="1.5" /><path d="M20 1l4 3-4 3" fill="currentColor" /></svg>leads to</span>
           {cur && <Button size="sm" variant="ghost" icon="target" onClick={jumpToNow}>This week</Button>}
         </div>
       </div>
@@ -182,7 +182,7 @@ function ConceptMap() {
                     <rect width={NODE_W} height={NODE_H} rx={10} className="plan-map-box" />
                     <rect width={4} height={NODE_H - 16} x={0} y={8} rx={2} className="plan-map-bar" />
                     {lines.map((l, i) => (
-                      <text key={i} x={14} y={NODE_H / 2 + (i - (lines.length - 1) / 2) * 16 + 5} className="plan-map-label">{l}</text>
+                      <text key={i} x={14} y={NODE_H / 2 + (i - (lines.length - 1) / 2) * 16 + 5} className="plan-map-label">{i < lines.length - 1 ? `${l} ` : l}</text>
                     ))}
                     {ms && ms !== 'locked' && ms !== 'new' && <circle cx={NODE_W - 10} cy={10} r={4} className="plan-map-m" />}
                   </g>

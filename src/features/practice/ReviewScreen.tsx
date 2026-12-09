@@ -24,8 +24,8 @@ export function ReviewScreen() {
   const hub = useHub();
   return (
     <div className="stack-lg pr-page">
-      <PageHeader eyebrow="Practice · Spaced repetition" title="Review" lede={copyText(hub.data, 'review_intro')} />
       <PracticeNav />
+      <PageHeader eyebrow="Practice · Spaced repetition" title="Review" lede={copyText(hub.data, 'review_intro')} />
       {hub.mode === 'public' ? <PublicPreview /> : !hub.ready ? <p className="muted" aria-busy="true">Loading your deck…</p> : <ReviewWorkspace />}
     </div>
   );

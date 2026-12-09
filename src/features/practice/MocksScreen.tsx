@@ -14,10 +14,10 @@ export function MocksScreen() {
   const done = hub.data.mocks.filter((m) => hub.isOn('mock', m.id)).length;
   return (
     <div className="stack-lg pr-page">
+      <PracticeNav />
       <PageHeader eyebrow="Practice · Rehearsal" title="Mock interviews"
         lede={copyText(hub.data, 'mocks_intro')}
         actions={<p className="pr-dsa-total"><span className="num pr-dsa-big">{done}</span><span className="num subtle"> / {hub.data.mocks.length}</span><span className="subtle"> done</span></p>} />
-      <PracticeNav />
       <ul className="list-plain stack pr-mocks">
         {hub.data.mocks.map((m) => <MockRow key={m.id} id={m.id} title={m.title} when={m.when} />)}
       </ul>
