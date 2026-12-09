@@ -23,3 +23,21 @@ test('first run records silently; later runs show one dialog and up to three toa
   assert.equal(none.dialog, undefined);
   assert.deepEqual(none.toasts, []);
 });
+
+test('roadmap milestones: checks from progress, merged with the ladder', async () => {
+  const { loadRoadmap } = await import('./roadmap.ts');
+  const { createPlan } = await import('./plan.ts');
+  const { allAchieved, factsFrom, checkProgress } = await import('./milestones.ts');
+  const data = loadRoadmap();
+  const plan = createPlan(data, { startDate: '2026-09-28', skipRace: false });
+  const at = { at: '2026-10-01T10:00:00Z' };
+  const items: Record<string, unknown> = { 'task:d1-0': at, 'checkpoint:day-07-hub-live': at, 'dsa:arrays': 5, 'quiz:w1.a': { ...at, score: 4, max: 4, mode: 'full' } };
+  for (const r of data.resources.filter((x) => x.week === 'w1')) items[`resource:${r.id}`] = at;
+  const ids = allAchieved({ data, plan, items, planDay: 8, streakBest: 3, hours: 2 }).map((m) => m.id);
+  for (const id of ['first-step', 'week-1-reading', 'hub-live', 'quiz-ace', 'first-task', 'streak-3', 'quiz-w1', 'quiz-w1-perfect']) assert.ok(ids.includes(id), id);
+  assert.ok(!ids.includes('cp-day-07-hub-live'), 'checkpoint celebrated once (as hub-live)');
+  assert.ok(!ids.includes('streak-7') && !ids.includes('dsa-25'));
+  const { facts } = factsFrom({ data, plan, items, planDay: 8, streakBest: 3, hours: 2 });
+  assert.deepEqual(checkProgress({ type: 'dsa_done', count: 25 }, facts), [5, 25]);
+  assert.deepEqual(checkProgress({ type: 'all', of: [{ type: 'checkpoint', id: 'day-60-ready' }, { type: 'stars_written', count: 8 }] }, facts), [0, 2]);
+});

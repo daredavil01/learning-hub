@@ -71,3 +71,12 @@ test('streak: best survives a reset; empty history is zero', () => {
   assert.equal(st.current, 1);
   assert.equal(streak(new Map(), '2026-11-10').current, 0);
 });
+
+test('planActivity: legacy days map to plan dates, rest days are neutral', async () => {
+  const { planActivity, heatLevel } = await import('./activity.ts');
+  const dateOf = (d: number) => `2026-10-${String(d).padStart(2, '0')}`;
+  const r = planActivity({ 'task:d1-0': true, 'task:d2-0': true, 'task:d4-0': true }, { days: 60, dateOf, neutralDays: [3], today: '2026-10-04' });
+  assert.equal(r.streak.current, 3);
+  assert.equal(r.streak.status.get('2026-10-03'), 'neutral');
+  assert.deepEqual([0, 0.5, 1, 3, 5].map(heatLevel), [0, 1, 2, 3, 4]);
+});

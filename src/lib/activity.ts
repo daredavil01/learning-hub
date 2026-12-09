@@ -118,3 +118,34 @@ export function streak(scores: Map<string, number>, today: string, neutral: Set<
   const todayActive = status.get(today) === 'active';
   return { current, best, freezes, todayActive, atRisk: !todayActive && current > 0 && !neutral.has(today), activeDays, status };
 }
+
+// ── Plan-aware helpers ────────────────────────────────────────────────────────────────────────────
+export type PlanActivityIn = {
+  days: number;
+  /** YYYY-MM-DD of a plan day (local calendar date). */
+  dateOf: (planDay: number) => string;
+  /** Planned rest and race days (plan day numbers): neutral for the streak. */
+  neutralDays: number[];
+  /** Extra neutral dates (YYYY-MM-DD), e.g. the gap left by a start-date shift. */
+  neutralDates?: string[];
+  /** Today's learner-day key (dayKey(now)). */
+  today: string;
+} & DayOpts & StreakOpts;
+
+/** Events, day scores and the streak for a plan, in one call. */
+export function planActivity(items: Items, i: PlanActivityIn) {
+  const legacy = (d: number) => (Number.isInteger(d) && d >= 1 && d <= i.days ? i.dateOf(d) : undefined);
+  const events = eventsFrom(items, legacy);
+  const scores = dayScores(events, i);
+  const neutral = new Set([...i.neutralDays.map(i.dateOf), ...(i.neutralDates ?? [])]);
+  return { events, scores, streak: streak(scores, i.today, neutral, i), neutral };
+}
+
+/** Heat level 0–4 for a day score (1 = an active day). */
+export const heatLevel = (score: number): 0 | 1 | 2 | 3 | 4 =>
+  score <= 0 ? 0 : score < 1 ? 1 : score < 2.5 ? 2 : score < 4 ? 3 : 4;
+
+/** Events whose day key falls in [from, to] (inclusive). */
+export function eventsBetween(events: Ev[], from: string, to: string, o: DayOpts = {}) {
+  return events.filter((e) => { const k = e.at ? dayKey(e.at, o) : e.day!; return k >= from && k <= to; });
+}
