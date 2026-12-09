@@ -47,3 +47,15 @@ test('task blocks follow the daily rhythm', () => {
   const ids = plan.tasksByDay.flat().map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length);
 });
+
+test('reschedule date helpers', async () => {
+  const { addDaysIso, daysBetweenIso, nextMondayIso } = await import('./plan.ts');
+  assert.equal(addDaysIso('2026-09-28', 3), '2026-10-01');
+  assert.equal(addDaysIso('2026-03-01', -1), '2026-02-28');
+  assert.equal(addDaysIso('2026-10-24', 7), '2026-10-31'); // across a DST change
+  assert.equal(daysBetweenIso('2026-09-28', '2026-10-05'), 7);
+  assert.equal(daysBetweenIso('2026-10-05', '2026-09-28'), -7);
+  assert.equal(nextMondayIso(new Date(2026, 11, 8)), '2026-12-14'); // Tue → next Mon
+  assert.equal(nextMondayIso(new Date(2026, 11, 14)), '2026-12-21'); // Mon → the one after
+  assert.equal(nextMondayIso(new Date(2026, 11, 13)), '2026-12-14'); // Sun → tomorrow
+});

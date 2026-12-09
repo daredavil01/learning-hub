@@ -116,3 +116,18 @@ export const fmtMin = (m: number) =>
   m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 export const fmtH = (h: number) => `${Math.round(h * 10) / 10} h`;
 export const money = (n: number) => `$${n.toFixed(2)}`;
+
+// ── Date helpers for rescheduling (shift, new run). Pure, local-time YYYY-MM-DD. ───────────────────
+/** `iso` moved by `n` calendar days. */
+export const addDaysIso = (iso: string, n: number) => {
+  const d = parseDate(iso);
+  return toIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+};
+/** Whole calendar days from `a` to `b` (negative when b is earlier). */
+export const daysBetweenIso = (a: string, b: string) =>
+  Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / MS_PER_DAY);
+/** The next Monday strictly after `now` (a new week to start a plan on). */
+export const nextMondayIso = (now: Date) => {
+  const dow = (now.getDay() + 6) % 7; // Mon = 0
+  return toIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - dow)));
+};

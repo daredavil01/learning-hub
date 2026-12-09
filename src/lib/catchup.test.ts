@@ -40,3 +40,15 @@ test('shift: run of untouched days, skips neutral, capped, off when race ahead',
   assert.equal(suggestShift({ ...mk([], [1, 2], 6), raceAhead: true, shiftedSoFar: 0 }), 0);
   assert.equal(suggestShift({ ...mk([], [1, 2], 6), raceAhead: false, shiftedSoFar: 13 }), 1);
 });
+test('days behind, last touched and the recommended option', async () => {
+  const { daysBehind, lastTouched, recommend } = await import('./catchup.ts');
+  assert.equal(daysBehind(0), 0);
+  assert.equal(daysBehind(20), 1);
+  assert.equal(daysBehind(210), 2);
+  assert.equal(lastTouched(mk([], [1, 2], 6)), 2);
+  assert.equal(lastTouched(mk([], [1], 6, [5])), 1);
+  assert.equal(lastTouched(mk([], [], 6)), 0);
+  assert.equal(recommend({ ...mk([], [1, 2], 6), shift: 3 }), 'catchup');
+  assert.equal(recommend({ ...mk([], [1, 2], 6), shift: 4 }), 'shift');
+  assert.equal(recommend({ ...mk(['d1-0', 'd1-1', 'd2-0', 'd2-1', 'd3-0', 'd3-1', 'd4-0'], [1, 2, 3, 4], 5), shift: 0 }), 'carry');
+});

@@ -65,3 +65,25 @@ export function suggestShift(i: CatchupIn & { raceAhead: boolean; shiftedSoFar: 
   }
   return n < 2 ? 0 : Math.min(n, 7, Math.max(0, cap - i.shiftedSoFar));
 }
+
+/**
+ * Pace in plan days for the header chip ("2 days behind"): backlog minutes over a typical day's
+ * non-capture minutes, rounded, at least 1 when anything is missed.
+ */
+export function daysBehind(missedMin: number, perDayMin = 105) {
+  if (missedMin <= 0) return 0;
+  return Math.max(1, Math.round(missedMin / Math.max(1, perDayMin)));
+}
+
+/** The last plan day before today with any activity (for "last active Thu"), or 0. Neutral days are passed over. */
+export function lastTouched(i: CatchupIn) {
+  for (let d = i.today - 1; d >= 1; d--) if (!i.neutral(d) && i.touched(d)) return d;
+  return 0;
+}
+
+/** Which plan option to pre-select: few missed days → catch up; a longer gap → shift (when allowed). */
+export function recommend(i: CatchupIn & { shift: number }): 'carry' | 'catchup' | 'shift' {
+  if (i.shift >= 4) return 'shift';
+  const p = pace(i);
+  return p.status === 'behind' ? 'catchup' : 'carry';
+}
